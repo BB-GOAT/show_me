@@ -1,7 +1,7 @@
 ---@diagnostic disable: lowercase-global
 local L = locale ~= "zh" and locale ~= "zhr" and locale ~= "zht"
-version = "0.64.3"
-version_compatible = "0.64.3"
+version = "0.65"
+version_compatible = "0.65"
 name = L and "Show Me (New)" or "Show Me (中文)"
 author = "冰冰羊, 傳說覺悟, Star, +Serp"
 
@@ -85,12 +85,12 @@ configuration_options =
     },
     {
         name = "use_showme_font",
-        label = "是否使用show me字体（Beta）",
-        hover = "提示信息使用专用描边字体(仅Beta版生效)",
+        label = "信息字体（Beta）",
+        hover = "show me提示信息使用什么字体？(仅Beta版生效)",
         options =
         {
-            { description = "否", data = false },
-            { description = "是", data = true },
+            { description = "原字体", data = false },
+            { description = "Noto Sans CJK SC", data = true },
         },
         default = false,
         client = true,
