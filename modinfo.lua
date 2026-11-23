@@ -1,6 +1,6 @@
 ---@diagnostic disable: lowercase-global
 local L = locale ~= "zh" and locale ~= "zhr" and locale ~= "zht"
-version = "0.65"
+version = "0.65.1"
 version_compatible = "0.65"
 name = L and "Show Me (New)" or "Show Me (中文)"
 author = "冰冰羊, 傳說覺悟, Star, +Serp"
