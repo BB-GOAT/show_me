@@ -13,8 +13,7 @@ local Describe = function(context)
     if not tuning_key then
         return nil
     end
-    local o_t = context.modenv.OTHER_TITLES
-    return { description = string.format(o_t.hungerslow, (1 - TUNING[tuning_key]) * 100) .. "%" }
+    return { data_key = "hungerslow", params = { (1 - TUNING[tuning_key]) * 100 } }
 end
 
 return {

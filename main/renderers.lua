@@ -1,7 +1,18 @@
 -- renderers：MY_DATA 条目的渲染函数与 fn 装配
 local tonumber = _G.tonumber
+local unpack = _G.unpack
 
--- 浮点数处理副本：round2 定义仍由 modmain2 骨架持有（不在迁移区间内，local 亦不经 env 共享），故此处自带同实现副本
+local function FormatTemplate(arr)
+    return string.format(arr.data.desc, unpack(arr.param))
+end
+
+for _, data in pairs(MY_DATA) do
+    if data.template then
+        data.fn = FormatTemplate
+    end
+end
+
+-- modmain.lua 中的 round2 是局部函数，此处沿用相同的舍入规则
 local round2 = function(num, idp)    -- num处理的目标数字, idp保留的小数位数
     return _G.tonumber(string.format("%." .. (idp or 0) .. "f", num)) -- 例如：idp传入数字为2，则连接字符串是 %.2f
 end
@@ -48,7 +59,7 @@ end
 
 --农作物
 MY_DATA.nutrient.fn = function(arr)
-    return string.format(OTHER_TITLES.nutrient, arr.param[1] or 0, arr.param[2] or 0, arr.param[3] or 0, arr.param[4] or 0)
+    return string.format(MY_STRINGS.farmplantstress.nutrients_format, arr.param[1] or 0, arr.param[2] or 0, arr.param[3] or 0, arr.param[4] or 0)
 end
 
 local function slice(tbl, start)
@@ -63,30 +74,30 @@ MY_DATA.stress_tag.fn = function(arr)
     local subArr = slice(arr.param, 2)
     local arr1 = {}
     for key, value in pairs(subArr) do
-        table.insert(arr1, STRESS_TAGS[value] or "未知")
+        table.insert(arr1, MY_STRINGS.farmplantstress.categories[value] or "未知")
     end
-    return string.format(SHOWME_STRINGS.pressure, arr.param[1]) .. "\n" .. table.concat(arr1, ", ")
+    return string.format(MY_STRINGS.farmplantstress.pressure, arr.param[1]) .. "\n" .. table.concat(arr1, ", ")
 end
 
 
 --创建其他tag
 MY_DATA.other_tag.fn = function(arr)
     local key = arr.param[1]
-    if OTHER_TAGS[key] then
-        return OTHER_TAGS[key]
+    if MY_STRINGS.special_items.notes[key] then
+        return MY_STRINGS.special_items.notes[key]
     end
 end
 
 MY_DATA.sanity.fn = function(arr)
     local str = DefaultDisplayFn(arr)
     if arr.param[2] == '1' then -- on pick up
-        return str .. SHOWME_STRINGS.onpickup --花朵采摘
+        return str .. MY_STRINGS.special_items.onpickup --花朵采摘
     end
     return str
 end
 --BUFF
 MY_DATA.buff.fn = function(arr)
-    local name = SHOWME_STRINGS[arr.param[1]] or arr.param[1]
+    local name = MY_STRINGS.buffs.names[arr.param[1]] or arr.param[1]
     local bonus = tonumber(arr.param[3])
     local days = arr.param[2]
     if bonus then
@@ -99,9 +110,9 @@ MY_DATA.buff.fn = function(arr)
     arr.param[3] = bonus
     if bonus then
         return name .. ' ' .. tostring(bonus) .. '%'
-            .. (days ~= '0' and SHOWME_STRINGS.chixu .. tostring(days) .. SHOWME_STRINGS.days or '')
+            .. (days ~= '0' and MY_STRINGS.common.chixu .. tostring(days) .. MY_STRINGS.common.days or '')
     end
-    return name .. SHOWME_STRINGS.chixu .. tostring(days) .. ' ' .. SHOWME_STRINGS.days
+    return name .. MY_STRINGS.common.chixu .. tostring(days) .. ' ' .. MY_STRINGS.common.days
 end
 --生物巢
 MY_DATA.children.fn = function(arr)
@@ -119,10 +130,16 @@ MY_DATA.strength.fn = function(arr)
     if not arr.param[2] then
         return DefaultDisplayFn(arr)
     end
-    return arr.data.desc .. " " .. tostring(arr.param[1]) .. " ( " .. SHOWME_STRINGS.pvp .. round2(tostring(arr.param[2]) * tostring(arr.param[1]) * 0.01 + tostring(arr.param[1]),1).." )" --BOSS对玩家的伤害值，直接显示常值好了
+    return arr.data.desc .. " " .. tostring(arr.param[1]) .. " ( " .. MY_STRINGS.combat.pvp .. round2(tostring(arr.param[2]) * tostring(arr.param[1]) * 0.01 + tostring(arr.param[1]),1).." )" --BOSS对玩家的伤害值，直接显示常值好了
 end
 
-MY_DATA.hp.fn = DefaultFraction
+MY_DATA.hp.fn = function(arr)
+    if arr.param[2] ~= nil then
+        return DefaultFraction(arr)
+    end
+    return DefaultDisplayFn(arr)
+end
+MY_DATA.hp.sign = true
 MY_DATA.hunger.fn = DefaultFraction
 MY_DATA.sanity_character.fn = DefaultFraction
 
@@ -139,7 +156,7 @@ MY_DATA.owner.fn = function(arr)
 end
 MY_DATA.loyal.fn = function(arr)
     if (tonumber(arr.param[1]) or 0) > 9000 then --忠诚大于9000
-        return arr.data.desc .. " " .. SHOWME_STRINGS.loyal
+        return arr.data.desc .. " " .. MY_STRINGS.follower.loyal_forever
     end
     return DefaultDisplayFn(arr)
 end
@@ -169,18 +186,95 @@ local function DataTimerFn(seconds)
             .. (secs > 9 and secs or ('0' .. secs))
         ))
 end
+
+local function DisplayTimeTemplate(arr)
+    return string.format(arr.data.desc, DataTimerFn(arr.param[1]))
+end
+
+MY_DATA.fuel_value.fn = DisplayTimeTemplate
+MY_DATA.time_for_next_tool.fn = DisplayTimeTemplate
+MY_DATA.rain_start.fn = DisplayTimeTemplate
+MY_DATA.rain_stop.fn = DisplayTimeTemplate
+MY_DATA.frog_start.fn = DisplayTimeTemplate
+MY_DATA.frog_stop.fn = DisplayTimeTemplate
+
+MY_DATA.experiment_time.fn = function(arr)
+    return DisplayTimeTemplate(arr)
+        .. (arr.param[2] == "1" and " (" .. MY_STRINGS.common.paused .. ")" or "")
+end
+
+MY_DATA.king_cane_decay.fn = function(arr)
+    return string.format(arr.data.desc, DataTimerFn(arr.param[1]), DataTimerFn(arr.param[2]))
+end
+
+MY_DATA.cooldown.fn = function(arr)
+    if arr.param[2] == "1" then
+        return arr.data.desc .. DataTimerFn(arr.param[1])
+    end
+    return DefaultDisplayFn(arr)
+end
+
+MY_DATA.nightmare_timepiece.fn = function(arr)
+    local phase = arr.param[1]
+    local label = MY_STRINGS.nightmare_timepiece["nightmare_" .. phase] or phase
+    return string.format(arr.data.desc, label, DataTimerFn(arr.param[2]))
+end
+
+MY_DATA.fueled_details.fn = function(arr)
+    local seconds, percent, paused, structure, efficiency, wear_style, wear_days = unpack(arr.param)
+    local has_time = seconds ~= ""
+    local common = MY_STRINGS.common
+    local fuel = MY_STRINGS.fuel
+    local time = has_time and DataTimerFn(seconds) or common.stopped
+    local percent_text = " ( " .. percent .. "% )"
+    local pause_text = paused == "1" and " (" .. common.paused .. ")" or ""
+    local lines = {}
+
+    if structure == "1" then
+        lines[#lines + 1] = fuel.hints.fuel .. time .. percent_text .. pause_text
+        if efficiency ~= "" then
+            lines[#lines + 1] = string.format(fuel.templates.fuel_value, efficiency .. "x")
+        end
+    end
+    if wear_style ~= "" then
+        local detail = time
+        if not has_time then
+            detail = time .. percent_text
+        elseif wear_style == "2" then
+            detail = wear_days .. common.days
+        elseif wear_style == "3" then
+            detail = time .. " ( " .. wear_days .. common.days .. " )"
+        end
+        lines[#lines + 1] = arr.data.desc .. detail .. pause_text
+    end
+    return table.concat(lines, "\n")
+end
+
+MY_DATA.lureplant_progress.fn = function(arr)
+    local current, maximum, stage, seconds = unpack(arr.param)
+    local strings = MY_STRINGS.minionspawner
+    if stage == "meat_only" then
+        return strings.lureplant_meat_soon .. DataTimerFn(seconds)
+    end
+    local counts = string.format(arr.data.desc, current, maximum)
+    if stage then
+        counts = counts .. " | " .. strings["lureplant_" .. stage] .. DataTimerFn(seconds)
+    end
+    return counts
+end
+
 --植物生长时间
 MY_DATA.timer.fn = function(arr)
     local name = arr.param[2]
     local s;
-    if INTERNAL_TIMERS[name] and INTERNAL_TIMERS[name] ~= "" then
-        s = INTERNAL_TIMERS[name] .. ': '
+    if MY_STRINGS.timer.names[name] and MY_STRINGS.timer.names[name] ~= "" then
+        s = MY_STRINGS.timer.names[name] .. ': '
     else
         s = arr.data.desc .. (name and (' "'..name..'": ') or ': ')
     end
     return s .. DataTimerFn(arr.param[1])
-        .. (arr.param[3] == '1' and ' ('..SHOWME_STRINGS.paused..')' --作物生长状态
-            or (arr.param[3] == '2' and ' ('..SHOWME_STRINGS.stopped..')' or ''))
+        .. (arr.param[3] == '1' and ' ('..MY_STRINGS.common.paused..')' --作物生长状态
+            or (arr.param[3] == '2' and ' ('..MY_STRINGS.common.stopped..')' or ''))
 end
 --例如：蜂箱，蘑菇农场
 MY_DATA.harvest.fn = function(arr)
@@ -194,8 +288,8 @@ MY_DATA.harvest.fn = function(arr)
     local tm = arr.param[4]
     local paused = (arr.param[5] == '0')
     if (tm) then
-        return count_str .. ', +1 ' .. (_G.STRINGS.NAMES[name:upper()] or name) .. SHOWME_STRINGS._in .. DataTimerFn(tm)
-            .. (paused and '('..SHOWME_STRINGS.paused..')' or '')
+        return count_str .. ', +1 ' .. (_G.STRINGS.NAMES[name:upper()] or name) .. MY_STRINGS.common._in .. DataTimerFn(tm)
+            .. (paused and '('..MY_STRINGS.common.paused..')' or '')
     else
         return count_str .. ' ' .. (_G.STRINGS.NAMES[name:upper()] or name)
     end
@@ -215,6 +309,44 @@ end
 MY_DATA.armor.fn = MY_DATA.dmg.fn
 MY_DATA.effectiveness.fn = MY_DATA.dmg.fn
 
+MY_DATA.dmg_with_resist.fn = function(arr)
+    local result = string.format(arr.data.desc, MY_STRINGS.weapon.hints.dmg, arr.param[1], arr.param[2])
+    return arr.param[3] and result .. " ↑ " .. DataTimerFn(arr.param[3]) or result
+end
+
+local function DisplayWithUnit(arr, unit)
+    -- 旧版第三方描述器可能已经把单位拼进参数
+    return DefaultDisplayFn(arr) .. (tonumber(arr.param[1]) and unit or "")
+end
+
+MY_DATA.basearmor.fn = function(arr)
+    return DisplayWithUnit(arr, MY_STRINGS.armor.point)
+end
+
+MY_DATA.precipitationrate.fn = function(arr)
+    return DisplayWithUnit(arr, "/s")
+end
+
+local function DisplayDays(arr)
+    return DisplayWithUnit(arr, MY_STRINGS.common.days)
+end
+
+MY_DATA.trade_volcano.fn = DisplayDays
+MY_DATA.volcano_erupt.fn = DisplayDays
+
+MY_DATA.shadow_battleaxe.fn = function(arr)
+    local level, maximum, kills, next_kills, lifesteal, sanity_loss = unpack(arr.param)
+    local strings = MY_STRINGS.shadow_battleaxe
+    local result = string.format(arr.data.desc, level, maximum)
+    if tonumber(next_kills) > 0 then
+        result = result .. " | " .. string.format(strings.kills, kills, next_kills)
+    end
+    if tonumber(lifesteal) > 0 then
+        result = string.format(strings.life_stealing, lifesteal, MY_STRINGS.sanity.hints.sanity, sanity_loss) .. "\n" .. result
+    end
+    return result
+end
+
 -- Temperature: +10, 0:05
 MY_DATA.food_temperature.fn = function(arr) -- { temperature, time }
     local temperature_str = arr.param[1]
@@ -222,7 +354,7 @@ MY_DATA.food_temperature.fn = function(arr) -- { temperature, time }
         temperature_str = '+' .. temperature_str
     end
     local time_str = DataTimerFn(arr.param[2])
-    return SHOWME_STRINGS.temperature .. ': ' .. temperature_str .. ', ' .. time_str
+    return MY_STRINGS.edible.temperature .. ': ' .. temperature_str .. ', ' .. time_str
 end
 
 MY_DATA.sanity.sign = true
@@ -267,6 +399,27 @@ local function GetPrefabFancyName(prefab)
     end
     return name or product
 end
+
+MY_DATA.children_named.fn = function(arr)
+    local prefab, current, maximum = unpack(arr.param)
+    local name = prefab ~= "" and GetPrefabFancyName(prefab) or MY_STRINGS.childspawner.hints.children
+    return string.format(arr.data.desc, name, current, maximum)
+end
+
+MY_DATA.dryingrack_item.fn = function(arr)
+    local prefab, days, custom_name = unpack(arr.param)
+    -- 自定义名位于最后一个字段，保留名字里的逗号
+    local name = custom_name and table.concat(arr.param, ",", 3) or GetPrefabFancyName(prefab)
+    return string.format(arr.data.desc, name, days)
+end
+
+MY_DATA.king_cane_gem.fn = function(arr)
+    local prefab = arr.param[1]
+    local result = string.format(arr.data.desc, GetPrefabFancyName(prefab))
+    local effect = MY_STRINGS.king_cane.gem_effects[prefab]
+    return effect and result .. " (" .. effect .. ")" or result
+end
+
 --烹饪锅
 MY_DATA.cookpot.fn = function(arr)
     return arr.data.desc .. " " .. GetPrefabFancyName(arr.param[1])
@@ -278,13 +431,13 @@ MY_DATA.food.fn = function(arr)
     local food_style = GetRenderConfig("food_style")
     if food_order <= 1 then
         if food_style <= 1 then
-            return MY_DATA.hunger.desc .. " "..hg.." / "..MY_DATA.sanity.desc.." "..sn.." / "..MY_DATA.health.desc.." "..hp
+            return MY_DATA.hunger.desc .. " "..hg.." / "..MY_DATA.sanity.desc.." "..sn.." / "..MY_DATA.hp.desc.." "..hp
         else
             return hg.." / "..sn.." / "..hp
         end
     else
         if food_style <= 1 then
-            return MY_DATA.health.desc.." "..hp.." / "..MY_DATA.hunger.desc.." "..hg.." / "..MY_DATA.sanity.desc.." "..sn
+            return MY_DATA.hp.desc.." "..hp.." / "..MY_DATA.hunger.desc.." "..hg.." / "..MY_DATA.sanity.desc.." "..sn
         else
             return hp.." / "..hg.." / "..sn
         end
@@ -292,21 +445,21 @@ MY_DATA.food.fn = function(arr)
 end
 --食物填充单位
 MY_DATA.units_of.fn = function(arr)
-    local s = FOOD_TAGS[arr.param[2]]
-    s = s ~= "" and s or arr.param[2] --If translation exists.
-    if arr.param[1] == "1" then
-        return SHOWME_STRINGS.units_1 .. s
-    else
-        return arr.param[1] .. SHOWME_STRINGS.units_many .. s
-    end
+    local units = MY_STRINGS.food_units
+    local amount = arr.param[1]
+    local tag = arr.param[2]
+    local name = units.tags[tag]
+    -- 英文在数量为 1 时使用单数单位
+    local unit = amount == "1" and units.units_1 or units.units_many
+    return amount .. unit .. (name ~= "" and name or tag)
 end
---工具可用度：前缀用自身 desc（MY_STRINGS.uses_of），后接 当前/总次数
+--工具可用度：前缀用自身 desc（MY_STRINGS.finiteuses.hints.uses_of），后接 当前/总次数
 MY_DATA.uses_of.fn = function(arr)
     return arr.data.desc .. arr.param[1] .. "/" .. arr.param[2]
 end
 --距离腐烂
 MY_DATA.perish.fn = function(arr)
-    local days = SHOWME_STRINGS.days
+    local days = MY_STRINGS.common.days
     local t1 = arr.param[1]           -- 距下一阶段
     local stage = arr.param[2]        -- "stale" | "spoiled" | "" 
     local t2 = arr.param[3] or t1     -- 距真正腐烂（服务端新增的第3参数）
@@ -315,9 +468,9 @@ MY_DATA.perish.fn = function(arr)
     -- 非食物（如 will_die/grow_in 等复用本 fn 的调用），保持原有阶段输出
     if arr.data ~= MY_DATA.perish then
         if stage == "stale" then
-            desc = SHOWME_STRINGS.stale_in
+            desc = MY_STRINGS.perishable.stale_in
         elseif stage == "spoiled" then
-            desc = SHOWME_STRINGS.spoiled_in
+            desc = MY_STRINGS.perishable.spoiled_in
         end
         return desc .. t1 .. days
     end
@@ -325,9 +478,9 @@ MY_DATA.perish.fn = function(arr)
     local perish_style = GetRenderConfig("perish_style")
     if perish_style == 1 then	-- 阶段：距离不新鲜 / 变质 / 腐烂
         if stage == "stale" then
-            desc = SHOWME_STRINGS.stale_in
+            desc = MY_STRINGS.perishable.stale_in
         elseif stage == "spoiled" then
-            desc = SHOWME_STRINGS.spoiled_in
+            desc = MY_STRINGS.perishable.spoiled_in
         end
         return desc .. t1 .. days
 
@@ -335,7 +488,7 @@ MY_DATA.perish.fn = function(arr)
         if stage ~= "stale" and stage ~= "spoiled" then	-- 已经变质：没有下一阶段可报，只显示腐烂
             return desc .. t1 .. days
         end
-        local stage_desc = (stage == "stale") and SHOWME_STRINGS.stale_in or SHOWME_STRINGS.spoiled_in
+        local stage_desc = (stage == "stale") and MY_STRINGS.perishable.stale_in or MY_STRINGS.perishable.spoiled_in
         return stage_desc .. t1 .. days .. "( " .. t2 .. days .. " )"
 
     else	-- 默认：距离腐烂
@@ -354,9 +507,9 @@ MY_DATA.just_time.fn = PerishFunction
 --鱼桶返鲜
 MY_DATA.fresh.fn = function(arr)
     if (arr.param[1] == "0" or arr.param[1] == "-0") then
-        return SHOWME_STRINGS.already_fresh;
+        return MY_STRINGS.perishable.already_fresh;
     elseif (arr.param[1] and arr.param[1]:sub(1,1) == '-') then
-        return SHOWME_STRINGS.cheat_fresh;
+        return MY_STRINGS.perishable.cheat_fresh;
     end
     return PerishFunction(arr);
 end
@@ -366,13 +519,13 @@ MY_DATA.frigde.fn = function(arr)
     if not v or v ~= v or math.abs(v) == math.huge then
         return "???"
     elseif v == 0 then
-        return SHOWME_STRINGS.norot
+        return MY_STRINGS.fridge.norot
     elseif v > 0 then
         local lifetime = 1 / v
-        return lifetime < math.huge and (SHOWME_STRINGS.cold .. round2(lifetime, 2) .. "x") or "???"
+        return lifetime < math.huge and (MY_STRINGS.fridge.cold .. round2(lifetime, 2) .. "x") or "???"
     else
         local refresh = -v * 100
-        return refresh < math.huge and (SHOWME_STRINGS.refresh .. round2(refresh, 2) .. "%") or "???"
+        return refresh < math.huge and (MY_STRINGS.fridge.refresh .. round2(refresh, 2) .. "%") or "???"
     end
 end
 
@@ -401,7 +554,6 @@ MY_DATA.perish_product.fn = function(arr)
     return name.. ":" .. PerishFunction(arr) -- desc == ""
 end
 
-MY_DATA.heal.sign = true
 MY_DATA.fuel.percent = true
 MY_DATA.obedience.percent = true
 MY_DATA.domest.percent = true
@@ -415,12 +567,12 @@ end
 --用于石果、大理石
 MY_DATA.growable.fn = function(arr) -- stage num or name, time, paused (1/0)
     arr=arr.param;
-    local stagename = tonumber(arr[1]) and (SHOWME_STRINGS.jieduan .. arr[1]) or arr[1];  --大理石生长
-    if INTERNAL_STAGES[stagename] and INTERNAL_STAGES[stagename] ~= "" then
-        stagename = INTERNAL_STAGES[stagename]
+    local stagename = tonumber(arr[1]) and (MY_STRINGS.growable.jieduan .. arr[1]) or arr[1];  --大理石生长
+    if MY_STRINGS.growable.stages[stagename] and MY_STRINGS.growable.stages[stagename] ~= "" then
+        stagename = MY_STRINGS.growable.stages[stagename]
     end
     local time_str = DataTimerFn(arr[2]);
-    return stagename .. (arr[3] == '1' and ' ('..SHOWME_STRINGS.paused..') : ' or ' : ') .. time_str;
+    return stagename .. (arr[3] == '1' and ' ('..MY_STRINGS.common.paused..') : ' or ' : ') .. time_str;
 end
 --厨师食物记忆
 MY_DATA.food_memory.fn = function(arr)

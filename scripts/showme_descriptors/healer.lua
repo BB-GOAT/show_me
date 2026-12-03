@@ -18,7 +18,7 @@ local Describe = function(self, context)
     heal = context.utils.round2(heal, 1)
     if heal and heal ~= 0 then
         return {
-            data_key = "heal",
+            data_key = "hp",
             params = { heal },
         }
     end

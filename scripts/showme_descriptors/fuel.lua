@@ -9,8 +9,7 @@ local Describe = function(self, context)
         return nil
     end
 
-    local o_t = context.modenv.OTHER_TITLES
-    return { description = o_t.ot_fuelval .. context.utils.DataTimerFn(self.fuelvalue) }
+    return { data_key = "fuel_value", params = { self.fuelvalue } }
 end
 
 return {

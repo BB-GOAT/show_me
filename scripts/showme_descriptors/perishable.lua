@@ -47,8 +47,10 @@ local Describe = function(self, context)
         end
     elseif time ~= math.huge and time ~= -math.huge then
         if entity:HasTag("critter") then
-            -- 宠物饥饿倒计时走服务器文本旁路（无对应协议词条）
-            table.insert(entries, { description = context.modenv.OTHER_TITLES.critterhunger .. tostring(utils.round2(time / TUNING.TOTAL_DAY_TIME, 2)) .. context.modenv.SHOWME_STRINGS.days })
+            table.insert(entries, {
+                data_key = "critterhunger",
+                params = { utils.round2(time / TUNING.TOTAL_DAY_TIME, 2) },
+            })
         else
             -- 可食生物（鱼等）按新鲜度分界换算剩余倒计时阶段
             local countdown_stage

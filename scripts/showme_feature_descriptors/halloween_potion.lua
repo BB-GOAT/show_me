@@ -18,7 +18,7 @@ local Describe = function(context)
     end
     local potion_time = BRAVERY_TIME[prefab]
     if potion_time then
-        return { description = string.format(context.modenv.OTHER_TITLES.hpotion_bravery, potion_time) }
+        return { data_key = "hpotion_bravery", params = { potion_time } }
     end
     return nil
 end

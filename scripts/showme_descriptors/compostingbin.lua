@@ -1,8 +1,7 @@
-local Describe = function(self, context)
-    local str = context.modenv.OTHER_TITLES -- 当前需要从模组环境获取语言数据
-    local description = str.capacity .. self:GetMaterialTotal() .. " / " .. self.max_materials
+local Describe = function(self)
     return {
-        description = description,
+        data_key = "compost_capacity",
+        params = { self:GetMaterialTotal(), self.max_materials },
     }
 end
 

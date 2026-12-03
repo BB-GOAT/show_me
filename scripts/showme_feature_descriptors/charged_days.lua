@@ -4,8 +4,7 @@ local Describe = function(context)
     if not chargeleft or chargeleft <= 0 then
         return nil
     end
-    local modenv = context.modenv
-    return { description = modenv.OTHER_TITLES.will_other .. tostring(context.utils.round2(chargeleft, 2)) .. modenv.SHOWME_STRINGS.days }
+    return { data_key = "charged_days", params = { context.utils.round2(chargeleft, 2) } }
 end
 
 return {

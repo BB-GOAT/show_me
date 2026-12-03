@@ -20,15 +20,6 @@ local function decodeDataPrefix(str)
     return tonumber(id) or 0, stop_pos and (stop_pos + 1) or 2
 end
 
-local MY_DATA_BY_ID = {}
-do
-    local i = 1
-    for k in _G.orderedPairs(MY_STRINGS) do
-        MY_DATA_BY_ID[i] = k
-        i = i + 1
-    end
-end
-
 local function DefaultDisplayFn(arr) --输入有一个特殊的结构：{ data, param } data 是对 MY_DATA 元素的引用，param 是对数组 p 的引用
     if arr.data == nil then
         return arr.param_str --以来自服务器的形式显示字符串（没有第一个字符） 对“@”符号的适配
@@ -279,7 +270,7 @@ do
             return
         end
         if item ~= nil and item.components ~= nil then
-            local s = GetTestString(item, player) --在服务器上形成一个字符串（GetTestString 为 modmain2 HOST 分区定义的 env 全局，本 handler 仅服务器端运行时解析，届时必已定义）
+            local s = GetTestString(item, player) --在服务器上形成一个字符串
             player.player_classified.net_showme_hint2:set(tostring(guid)..";"..(s or ""))
         end
     end)

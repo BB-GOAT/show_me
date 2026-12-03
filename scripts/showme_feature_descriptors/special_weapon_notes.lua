@@ -1,6 +1,5 @@
 -- special_weapon_notes：蝙蝠杖/废墟蝙蝠杖/废墟帽/盐调料 的专属说明
 local Describe = function(context)
-    local o_t = context.modenv.OTHER_TITLES
     local D = {}
 
     D.batbat = function()
@@ -9,22 +8,22 @@ local Describe = function(context)
         local hat = inventory and inventory:GetEquippedItem(EQUIPSLOTS.HEAD)
         local mult = hat and hat:HasTag("bathat") and TUNING.BATBAT_SETBONUS_SANITY_DRAIN_MULT
             or TUNING.BATBAT_SANITY_DRAIN_MULT
-        return { description = string.format(o_t.batbat, drain, -mult * drain) }
+        return { data_key = "batbat", params = { drain, -mult * drain } }
     end
 
     D.ruins_bat = function()
         local level = TUNING.RUINS_BAT_SHADOW_LEVEL
-        return { description = string.format(o_t.ruins_bat, level * 10) .. "%" }
+        return { data_key = "ruins_bat", params = { level * 10 } }
     end
 
     D.ruinshat = function()
         local level = TUNING.RUINSHAT_SHADOW_LEVEL -- 保证 (level+1.3) 非负
-        return { description = string.format(o_t.ruinshat, (level + 1.3) * 10) .. "%" }
+        return { data_key = "ruinshat", params = { (level + 1.3) * 10 } }
     end
 
     D.spice_salt = function()
         local health = TUNING.SPICE_MULTIPLIERS.SPICE_SALT.HEALTH
-        return { description = string.format(o_t.spice_salt, health * 100) .. "%" }
+        return { data_key = "spice_salt", params = { health * 100 } }
     end
 
     local handler = D[context.entity.prefab]

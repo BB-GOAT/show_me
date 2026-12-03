@@ -7,7 +7,7 @@ author = "冰冰羊, 傳說覺悟, Star, +Serp"
 
 description = "当前版本: " .. version .. "\n" ..
 [[
-最新更新（仅限Beta版模式）：
+最新更新：
 - 提升拟态物品信息显示优先级
 - 兼容显示岛屿冒险植物可砍伐次数/再生倒计时
 - 高亮容器功能支持识别魔术师箱子/暗影切斯特
@@ -18,7 +18,7 @@ description = "当前版本: " .. version .. "\n" ..
 - 支持正确识别巨荒蜈(涟漪)/巨大洞穴蠕虫身体血量
 - 修复了亿些历史遗留问题（请前往创意工坊页面查看详细日志！）
 新增用于显示信息使用的专用字体（防止你查看信息时因官方字体模糊而感到阅读费力）默认关闭
-遇到问题请及时留言反馈，并且可以在模组设置中关闭beta版show me以(尝试)解决问题
+遇到问题请前往创意工坊页面留言反馈
 ]]
 
 -- 历史更新日志请前往创意工坊页面查看
@@ -73,20 +73,9 @@ local color_options = {
 configuration_options =
 {
     {
-        name = "use_beta2",
-        label = "是否使用Beta版本",
-        hover = "",
-        options =
-        {
-            { description = "否", data = false, hover = "遇到了问题？请前往创意工坊反馈；若无法发送评论请换个加速器" },
-            { description = "是", data = true, hover = "感谢参与测试~有BUG请及时反馈" },
-        },
-        default = true,
-    },
-    {
         name = "use_showme_font",
-        label = "信息字体（Beta）",
-        hover = "show me提示信息使用什么字体？(仅Beta版生效)",
+        label = "信息字体",
+        hover = "设置 Show Me 提示信息使用的字体",
         options =
         {
             { description = "原字体", data = false },
@@ -291,8 +280,8 @@ configuration_options =
     },
     {
         name = "show_itemmimic",
-        label = "显示拟态信息（Beta）",
-        hover = "显示拟态物品的显形倒计时及暂停状态，仅Beta版生效",
+        label = "显示拟态信息",
+        hover = "显示拟态物品的显形倒计时及暂停状态",
         options =
         {
             { description = "关闭", data = false },
@@ -303,8 +292,8 @@ configuration_options =
     },
     {
         name = "show_klaus_sack_loot",
-        label = "显示赃物袋重要战利品（Beta）",
-        hover = "显示赃物袋中已生成的重要战利品，仅Beta版生效。默认关闭；服务器设为禁止时，所有客户端均无法查看",
+        label = "显示赃物袋重要战利品",
+        hover = "显示赃物袋中已生成的重要战利品。默认关闭；服务器设为禁止时，所有客户端均无法查看",
         options =
         {
             { description = "否", data = 0 },
@@ -316,8 +305,8 @@ configuration_options =
     },
     {
         name = "show_weight",
-        label = "显示鱼、巨大作物的重量（Beta）",
-        hover = "显示鱼和巨大作物的重量及其在重量范围中的百分比，仅Beta版生效。默认关闭；服务器设为禁止时，所有客户端均无法查看",
+        label = "显示鱼、巨大作物的重量",
+        hover = "显示鱼和巨大作物的重量及其在重量范围中的百分比。默认关闭；服务器设为禁止时，所有客户端均无法查看",
         options =
         {
             { description = "否", data = 0 },
@@ -331,7 +320,7 @@ configuration_options =
     {
         name = "highlight_containers",
         label = "高亮容器",
-        hover = "仅Beta版支持此开关，旧版始终开启；高亮存有查找物品的容器，以及恶液储存箱中展示的料理",
+        hover = "高亮存有查找物品的容器，以及恶液储存箱中展示的料理",
         options = {
             { description = "关闭", data = false },
             { description = "开启", data = true },
@@ -342,7 +331,7 @@ configuration_options =
     },
     {
         name = "highlight_inventory",
-        label = "高亮物品栏物品（Beta）",
+        label = "高亮物品栏物品",
         hover = "高亮物品栏、装备栏、背包和已打开容器中的同类物品图标",
         options = {
             { description = "关闭", data = false },
@@ -354,7 +343,7 @@ configuration_options =
     },
     {
         name = "highlight_ground",
-        label = "高亮地面物品（Beta）",
+        label = "高亮地面物品",
         hover = "高亮地面上与手持物品或配方材料同类的物品",
         options = {
             { description = "关闭", data = false },

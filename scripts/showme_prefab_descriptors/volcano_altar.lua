@@ -12,7 +12,7 @@ local Describe = function(context)
         return nil
     end
     -- 剩余段数换算天数：1 天 = 16 段
-    return { { data_key = "volcano_erupt", params = { context.utils.round2(segs / 16, 2) .. context.modenv.SHOWME_STRINGS.days } } }
+    return { { data_key = "volcano_erupt", params = { context.utils.round2(segs / 16, 2) } } }
 end
 
 return {

@@ -34,7 +34,7 @@ local Describe = function(self, context)
     if type(defense) == "number" and defense > 0 then
         table.insert(entries, {
             data_key = "basearmor",
-            params = { utils.round2(defense, 0) .. context.modenv.OTHER_TITLES.point },
+            params = { utils.round2(defense, 0) },
         })
     end
 

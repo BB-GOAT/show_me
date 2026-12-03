@@ -35,7 +35,7 @@ local Describe = function(self, context)
         table.insert(entries, { data_key = "strength", params = { tostring(utils.round2(dmg, 1)), pvp_perc } })
 
         if show_planar_resist and entity.components.planarentity then
-            table.insert(entries, { description = context.modenv.OTHER_TITLES.dmgresist })
+            table.insert(entries, { data_key = "dmgresist" })
         end
 
         if self.areahitdamagepercent then --AoE

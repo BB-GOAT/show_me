@@ -92,7 +92,7 @@ if CLIENT_SIDE then
             if player_classified then
                 local actions = player_classified.net_showme_kramped.actions:value()
                 local threshold = player_classified.net_showme_kramped.threshold:value()
-                local str = string.format(OTHER_TITLES.naughty .. "%d / %d ",actions, threshold)
+                local str = string.format(MY_STRINGS.naughtiness.naughty .. "%d / %d ",actions, threshold)
                 if actions > last_actions then
                     _G.ThePlayer.components.talker:Say(str)
                 end

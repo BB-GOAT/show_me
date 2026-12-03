@@ -10,9 +10,9 @@ local function printinvalid(rpcname, player)
     _G.TheWorld:PushEvent("invalidrpc", { player = player, rpcname = rpcname })
 end
 
----@param client_config table modmain2 的内存客户端配置表（直接覆盖其内容）
----@param player_config table modmain2 的玩家个性化配置表（服务器端使用）
----@param deps table 模块依赖：SetupLanguage/RefreshChests/ResolveChannel/SetHintFont，由 modmain2 注入
+---@param client_config table modmain.lua 的内存客户端配置表（直接覆盖其内容）
+---@param player_config table modmain.lua 的玩家个性化配置表（服务器端使用）
+---@param deps table 模块依赖：SetupLanguage/RefreshChests/ResolveChannel/SetHintFont，由 modmain.lua 注入
 return function(client_config, player_config, deps)
     --- 应用配置屏幕提交的客户端配置：覆盖内存配置表与本地效果，并同步给服务器
     ---@param keyed_settings table {配置名 = 新值}，来自配置屏幕“应用”时提交的数据

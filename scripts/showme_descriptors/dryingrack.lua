@@ -8,11 +8,21 @@ local Describe = function(self, context)
         return nil
     end
 
-    local o_t = context.modenv.OTHER_TITLES
     local entries = {}
-    for k, v in pairs(snapshot) do
-        if type(v) == "number" then
-            table.insert(entries, { description = (k.name or k.prefab or tostring(k)) .. " " .. o_t.will_other .. context.utils.round2(v / TUNING.TOTAL_DAY_TIME, 2) .. context.modenv.SHOWME_STRINGS.days })
+    for item, drying_time in pairs(snapshot) do
+        if type(drying_time) == "number" then
+            local prefab = item.prefab
+            local named = item.components.named
+            local prefab_name = STRINGS.NAMES[string.upper(prefab)] or "MISSING NAME"
+            -- 物品自带的名称优先，普通预制体名称交给客户端查询
+            local custom_name
+            if (named and named.name ~= nil) or item.name ~= prefab_name then
+                custom_name = item.name
+            end
+            table.insert(entries, {
+                data_key = "dryingrack_item",
+                params = { prefab, context.utils.round2(drying_time / TUNING.TOTAL_DAY_TIME, 2), custom_name },
+            })
         end
     end
 

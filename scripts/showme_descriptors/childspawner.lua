@@ -66,16 +66,16 @@ local Describe = function(self, context)
 
     local inside = self.childreninside
     local maximum = self.maxchildren
-    local child_name = utils.GetPrefabFancyName(self.childname or context.modenv.MY_DATA.children.desc) .. ": "
 
     local entries = {}
 
     if IsSpawnerHouse(prefab) then -- 用于鱼人屋
         local outside = self.CountChildrenOutside and self:CountChildrenOutside() or 0    -- 外出的（过滤失效实体）
         local total = inside + outside -- 屋内 + 屋外
-        local cur_max = child_name .. total .. " / " .. maximum
-
-        table.insert(entries, { description = cur_max })
+        table.insert(entries, {
+            data_key = "children_named",
+            params = { self.childname or "", total, maximum },
+        })
     else
         table.insert(entries, {
             data_key = "children",

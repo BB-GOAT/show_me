@@ -1,19 +1,18 @@
 -- wx78_modules：WX-78 模块的属性增强说明
 local Describe = function(context)
-    local o_t = context.modenv.OTHER_TITLES
     local utils = context.utils
     local D = {}
 
     D.wx78module_maxhealth = function()
         local boost = TUNING.WX78_MAXHEALTH_BOOST
         local mult = 1 -- 默认
-        return { description = string.format(o_t.maxhealth, boost * mult) }
+        return { data_key = "maxhealth", params = { boost * mult } }
     end
 
     D.wx78module_maxhealth2 = function()
         local boost = TUNING.WX78_MAXHEALTH_BOOST
         local mult = TUNING.WX78_MAXHEALTH2_MULT
-        return { description = string.format(o_t.maxhealth, boost * mult) }
+        return { data_key = "maxhealth", params = { boost * mult } }
     end
 
     D.wx78module_maxsanity = function()
@@ -21,27 +20,27 @@ local Describe = function(context)
         local dapper = TUNING.WX78_MAXSANITY_DAPPERNESS
         return {
             { data_key = "sanity", params = { utils.round2(dapper * 60) } },
-            { description = string.format(o_t.maxsanity, boost) },
+            { data_key = "maxsanity", params = { boost } },
         }
     end
 
     D.wx78module_maxsanity1 = function()
         local boost = TUNING.WX78_MAXSANITY1_BOOST
-        return { description = string.format(o_t.maxsanity, boost) }
+        return { data_key = "maxsanity", params = { boost } }
     end
 
     D.wx78module_maxhunger = function()
         local boost = TUNING.WX78_MAXHUNGER_BOOST
         local slow = TUNING.WX78_MAXHUNGER_SLOWPERCENT
         return {
-            { description = string.format(o_t.maxhunger, boost) },
-            { description = string.format(o_t.hungerslow, (1 - slow) * 100 .. "%") },
+            { data_key = "maxhunger", params = { boost } },
+            { data_key = "hungerslow", params = { (1 - slow) * 100 } },
         }
     end
 
     D.wx78module_maxhunger1 = function()
         local boost = TUNING.WX78_MAXHUNGER1_BOOST
-        return { description = string.format(o_t.maxhunger, boost) }
+        return { data_key = "maxhunger", params = { boost } }
     end
 
     D.wx78module_movespeed = function()
@@ -64,8 +63,8 @@ local Describe = function(context)
         local sanity_boost = TUNING.WX78_MAXSANITY_BOOST
         return {
             { data_key = "sanity", params = { utils.round2(dapper * 60) } },
-            { description = string.format(o_t.healthpertick, health_pertick) .. " / " .. tick_period .. o_t.second },
-            { description = string.format(o_t.maxsanity, sanity_boost) },
+            { data_key = "wx78_healthpertick", params = { health_pertick, tick_period } },
+            { data_key = "maxsanity", params = { sanity_boost } },
         }
     end
 
@@ -82,7 +81,7 @@ local Describe = function(context)
         return {
             { data_key = "other_tag", params = { "wx78_moisture" } },
             { data_key = "other_tag", params = { "wx78_heat" } },
-            { description = string.format(o_t.wx78_hot_cold, "+" .. (hot_rate - 1) * 100 .. "%") },
+            { data_key = "wx78_hot", params = { (hot_rate - 1) * 100 } },
         }
     end
 
@@ -91,8 +90,8 @@ local Describe = function(context)
         local ice_moist = TUNING.WX78_COLD_ICEMOISTURE
         return {
             { data_key = "other_tag", params = { "wx78_cold" } },
-            { description = string.format(o_t.wx78_hot_cold, (cold_rate - 1) * 100 .. "%") },
-            { description = string.format(o_t.wx78_cold3, ice_moist .. "%") },
+            { data_key = "wx78_hot_cold", params = { (cold_rate - 1) * 100 } },
+            { data_key = "wx78_cold3", params = { ice_moist } },
         }
     end
 

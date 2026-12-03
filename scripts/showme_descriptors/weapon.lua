@@ -59,14 +59,15 @@ local Describe = function(self, context)
                 r = r * power
             end
         end
-        -- 对位面抵抗生物产生的物理伤害
-        local prval = tostring(utils.round2((math.sqrt(r * 4 + 64) - 8) * 4, 1))
-        local pr_val = ""
+        local rounded_damage = utils.round2(r, 1)
+        local buff_seconds = tm_buff and utils.round2(tm_buff)
         if show_planar_resist then
-            pr_val = " ( " .. context.modenv.OTHER_TITLES.resist .. prval .. " )"
+            -- 对位面抵抗生物产生的物理伤害
+            local resist_damage = utils.round2((math.sqrt(r * 4 + 64) - 8) * 4, 1)
+            table.insert(entries, { data_key = "dmg_with_resist", params = { rounded_damage, resist_damage, buff_seconds } })
+        else
+            table.insert(entries, { data_key = "dmg", params = { rounded_damage, buff_seconds } })
         end
-
-        table.insert(entries, { data_key = "dmg", params = { utils.round2(r, 1) .. pr_val, tm_buff and utils.round2(tm_buff) } })
     end
 
     -- 位面伤害独立于物理伤害，纯位面武器也需要显示；不吃物理攻击增益

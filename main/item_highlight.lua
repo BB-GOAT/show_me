@@ -29,8 +29,8 @@ local SERVER_SIDE = _G.TheNet:GetIsServer()
 local CLIENT_SIDE = _G.TheNet:GetIsClient() or (SERVER_SIDE and not _G.TheNet:IsDedicated())
 
 local api = {} -- 导出配置绑定与高亮刷新接口
-local config = {} -- 与实时配置共用客户端配置表，颜色与开关均由 modmain2 管理
-function api.SetConfigTable(client_config) -- client_config：modmain2 的内存客户端配置表
+local config = {} -- 与实时配置共用客户端配置表，颜色与开关均由 modmain.lua 管理
+function api.SetConfigTable(client_config) -- client_config：modmain.lua 的内存客户端配置表
     config = client_config
 end
 if _G.KnownModIndex:IsModEnabledAny("workshop-3363111676") then

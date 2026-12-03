@@ -15,7 +15,7 @@ local Describe = function(self, context)
 
     -- 可采摘次数
     if self.transplanted and self.cycles_left ~= nil and self.max_cycles ~= nil then
-        table.insert(entries, { description = context.modenv.OTHER_TITLES.ot_pickable .. self.cycles_left .. " / " .. self.max_cycles })
+        table.insert(entries, { data_key = "pickable_cycles", params = { self.cycles_left, self.max_cycles } })
     end
 
     if #entries == 0 then

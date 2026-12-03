@@ -8,12 +8,11 @@ local Describe = function(self, context)
     if show_nutrients == false then
         return nil
     end
-    local o_t = context.modenv.OTHER_TITLES
     local n = self.nutrients
     if show_nutrients == 1 then
-        return { description = o_t.nutrients_1 .. n[1] .. " / " .. o_t.nutrients_2 .. n[2] .. " / " .. o_t.nutrients_3 .. n[3] }
+        return { data_key = "fertilizer_nutrients_detailed", params = { n[1], n[2], n[3] } }
     elseif show_nutrients == 2 then
-        return { description = o_t.nutrients .. n[1] .. " / " .. n[2] .. " / " .. n[3] }
+        return { data_key = "fertilizer_nutrients", params = { n[1], n[2], n[3] } }
     end
     return nil
 end

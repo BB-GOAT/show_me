@@ -4,20 +4,17 @@ local Describe = function(self, context)
     if entity.prefab ~= "lureplant" or TheWorld.state.iswinter then
         return nil
     end
-    local o_t = context.modenv.OTHER_TITLES -- 服务器语言：格式化词条
-    local utils = context.utils
-
     local meat_needed = math.ceil(self.maxminions / 2)
-    local pm = o_t.lureplant_eyes .. tostring(self.numminions) .. " / " .. tostring(self.maxminions)
+    local stage, remaining_time
 
     if entity.hibernatetask then
         -- 休眠, 多久长根
         local t = GetTaskRemaining(entity.hibernatetask)
         if t and t > 0 then
             if self.maxminions == 0 then -- 若最大眼球草为0, 倒计时结束就长叶肉
-                pm = o_t.lureplant_meat_soon .. utils.DataTimerFn(t)
+                stage, remaining_time = "meat_only", t
             else
-                pm = pm .. " | " .. o_t.lureplant_wake .. utils.DataTimerFn(t)
+                stage, remaining_time = "wake", t
             end
         end
     elseif entity.lure == nil and not (entity.components.shelf and entity.components.shelf.itemonshelf) then
@@ -29,7 +26,7 @@ local Describe = function(self, context)
                 local t = GetTaskRemaining(entity.task)
                 if t and t > 0 then wait = t end
             end
-            pm = pm .. " | " .. o_t.lureplant_meat_soon .. utils.DataTimerFn(wait) -- 叶肉长出时间
+            stage, remaining_time = "meat_soon", wait -- 叶肉长出时间
         elseif self.spawninprogress and self.nextspawninfo then
             -- 眼球草不够：估算直到凑够 meat_needed 的时间
             local elapsed = GetTime() - self.nextspawninfo.start
@@ -38,12 +35,13 @@ local Describe = function(self, context)
             local avg = (self.minionspawntime.min + self.minionspawntime.max) / 2
             -- 第一只眼球草等 remaining，之后每只平均 avg
             local estimate = remaining + math.max(0, need - 1) * avg
-            pm = pm .. " | " .. o_t.lureplant_meat_est .. utils.DataTimerFn(estimate) -- 无法精准，只能大约长肉时间
+            stage, remaining_time = "meat_est", estimate -- 无法精准，只能大约长肉时间
         end
     end
 
     return {
-        description = pm,
+        data_key = "lureplant_progress",
+        params = { self.numminions, self.maxminions, stage, remaining_time },
     }
 end
 

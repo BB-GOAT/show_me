@@ -1,5 +1,5 @@
 -- nightmare_timepiece：铥矿奖章，仅地洞世界显示当前噩梦阶段剩余时间（读秒略有偏差）
-local Describe = function(context)
+local Describe = function()
     if not TheWorld:HasTag("cave") then
         return nil
     end
@@ -27,8 +27,7 @@ local Describe = function(context)
         return nil
     end
 
-    local name = context.modenv.OTHER_TITLES["nightmare_" .. phase] or phase
-    return { description = name .. ": " .. context.utils.DataTimerFn(remaining) }
+    return { data_key = "nightmare_timepiece", params = { phase, math.floor(remaining) } }
 end
 
 return {

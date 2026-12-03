@@ -3,14 +3,9 @@ local Describe = function(self, context)
     if not self.GetScore then
         return nil
     end
-    local o_t = context.modenv.OTHER_TITLES
-    local line = o_t.decor_score .. tostring(context.utils.round2(self:GetScore(), 1))
-    if self.IsEnabled then
-        line = line .. (self:IsEnabled()
-            and ""
-            or " (" .. o_t.decor_disabled .. ")")
-    end
-    return { description = line }
+    local score = context.utils.round2(self:GetScore(), 1)
+    local disabled = self.IsEnabled and not self:IsEnabled()
+    return { data_key = disabled and "decor_score_disabled" or "decor_score", params = { score } }
 end
 
 return {

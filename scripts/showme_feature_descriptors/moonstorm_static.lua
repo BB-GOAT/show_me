@@ -12,14 +12,15 @@ local Describe = function(context)
         return nil
     end
 
-    local strings = context.modenv.SHOWME_STRINGS
+    local round2 = context.utils.round2
     local entries = {}
     if manager.tools_need and not inst._needs_tool then
         local remaining = GetTaskRemaining(manager.tools_need)
         -- 已执行的任务引用可能仍保留在组件中，此时不显示过期倒计时
         if remaining > 0 then
             table.insert(entries, {
-                description = string.format(strings.time_for_next_tool, context.utils.DataTimerFn(context.utils.round2(remaining))),
+                data_key = "time_for_next_tool",
+                params = { round2(remaining) },
             })
         end
     end
@@ -29,8 +30,8 @@ local Describe = function(context)
         local remaining = timer:GetTimeLeft("moonstorm_experiment_complete")
         if remaining ~= nil then
             table.insert(entries, {
-                description = string.format(strings.experiment_time, context.utils.DataTimerFn(context.utils.round2(remaining)))
-                    .. (timer:IsPaused("moonstorm_experiment_complete") and " (" .. strings.paused .. ")" or ""),
+                data_key = "experiment_time",
+                params = { round2(remaining), timer:IsPaused("moonstorm_experiment_complete") and 1 or 0 },
             })
         end
     end

@@ -81,7 +81,7 @@ local function GetPerishTime(inst, c)
     return time, nil, modifier
 end
 
--- 食物 BUFF 信息显示：name 存 SHOWME_STRINGS 键名（其它模块运行时查询，兼容实时切换语言功能）；duration/power 存 TUNING 键名
+-- 食物 BUFF 信息显示：name 存 MY_STRINGS.buffs.names 键名；duration/power 存 TUNING 键名
 local KNOWN_BUFFS = {
     buff_workeffectiveness = {
         name = "xiaolv",

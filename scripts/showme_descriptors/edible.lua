@@ -143,7 +143,7 @@ local Describe = function(self, context)
                         if data.shift and data.power then
                             power = power + 1
                         end
-                        buff_name = context.modenv.SHOWME_STRINGS[data.name] -- name 存键名，运行时查译名（兼容实时切换语言功能）
+                        buff_name = data.name -- 客户端按键名翻译增益
                     else
                         local up = buff_name:upper()
                         duration = TUNING[up .. '_DURATION']

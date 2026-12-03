@@ -1,3 +1,4 @@
+-- 源码来自 Star 版本，感谢参与模组开发与维护的所有贡献者
 _G = GLOBAL
 local _G = _G
 _G.setmetatable(env, {
@@ -12,7 +13,7 @@ if _G.KnownModIndex:IsModEnabledAny("workshop-2189004162") then
     return
 end
 
-print(modinfo.name .. " : v" .. modinfo.version .. " Beta版模式")
+print(modinfo.name .. " : v" .. modinfo.version)
 
 HINT_FONT = "showme_hint_font" -- show me专用字体名（用于显示提示信息）
 if not _G.TheNet:IsDedicated() then
@@ -157,18 +158,13 @@ local player_config = {}
 
 -- 定义语言表(定义在模组环境以便其它模组调用)
 MY_DATA = {}
-MY_STRINGS = {}              -- 主字符串表
-SHOWME_STRINGS = {}          -- 显示用字符串
-FOOD_TAGS = {}               -- 食物标签
-INTERNAL_TIMERS = {}         -- 计时器名称
-INTERNAL_STAGES = {}         -- 阶段名称
-STRESS_TAGS = {}             -- 作物标签
-OTHER_TAGS = {}              -- 其他标签描述
-OTHER_TITLES = {}            -- 其他标签描述2
+MY_STRINGS = {}              -- 字符串表
+SHOWME_STRINGS = MY_STRINGS  -- 用于兼容其它模组（其它模组会读这个字段判断show me是否启用）
 
 -- 加载语言
 local language_data = Import(MODROOT .. "main/language.lua", env)
 language_data.SetupLanguage()
+MY_DATA_BY_ID = language_data.HintKeys
 
 local renderers_data = Import(MODROOT .. "main/renderers.lua", env)
 renderers_data.SetConfigTable(client_config)
@@ -326,7 +322,7 @@ local descriptor_utils = {
     GetTileMoistureAtPoint = GetTileMoistureAtPoint,
 }
 
---- 把条目编码进 desc_table：data_key 走 MY_DATA 协议（客户端渲染，跟随客户端语言），description 走 "@" 旁路（服务器文本）
+--- 内置条目发送 data_key 和 params，由客户端渲染；description 兼容第三方旧文本
 ---@param entry table 条目 { priority, data_key, params } 或 { priority, description }
 local function EncodeEntry(entry)
     if entry.data_key then
@@ -371,8 +367,7 @@ function GetTestString(item, viewer)
                 client = player_config[viewer] or server_config, -- 客户端配置
             },
 
-            -- 语言数据（相关代码待重构）
-            -- str = { TODO },
+            str = MY_STRINGS, -- 当前语言表
     }
     local function CollectEntries(result)
         if not result then

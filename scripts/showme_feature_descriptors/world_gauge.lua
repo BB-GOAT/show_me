@@ -238,7 +238,7 @@ local Describe = function(context)
         end
         -- 降雨速率经 inSine 缓动换算成表针角度对应的显示值
         local entries = {
-            { data_key = "precipitationrate", params = { context.utils.round2(.75 * (1 - math.cos(state.precipitationrate * math.pi / 2)), 3) .. "/s" } },
+            { data_key = "precipitationrate", params = { context.utils.round2(.75 * (1 - math.cos(state.precipitationrate * math.pi / 2)), 3) } },
             { data_key = "wetness", params = { context.utils.round2(state.wetness, 1) } },
         }
         if not weather then return entries end
@@ -247,23 +247,23 @@ local Describe = function(context)
         local seasons = GetSeasons and data.precipmode == "dynamic"
             and (data.preciptype == "none" or kind == "shipwrecked" or data.hurricane_duration or state.isspring) and GetSeasons() -- 仅在预测涉及季节边界时读取
         local forecast = GetForecast(state, data, seasons)
-        local strings = context.modenv.SHOWME_STRINGS
         if forecast.rain_start_unknown and not forecast.rain_start then -- 已知当前风暴时间时，数字倒计时优先于未知提示
-            table.insert(entries, { description = strings.rain_start_unknown })
+            table.insert(entries, { data_key = "rain_start_unknown" })
         end
         for _, key in ipairs(FORECAST_KEYS) do
             local seconds = forecast[key]
             if seconds then
                 table.insert(entries, {
-                    description = string.format(strings[key], context.utils.DataTimerFn(math.ceil(seconds))), -- 向上取整为秒，再交给统一时间格式化
+                    data_key = key,
+                    params = { math.ceil(seconds) },
                 })
             end
         end
         if kind == "forest" and state.isspring and data.preciptype == "none" and frograin and TUNING.FROG_RAIN_CHANCE > 0 then
             -- 未下雨时尚未抽签，只说明水分条件；禁用青蛙雨时不显示青蛙雨相关信息
             table.insert(entries, {
-                description = data.moistureceil > TUNING.FROG_RAIN_MOISTURE
-                    and strings.frog_moisture_enough or strings.frog_moisture_low,
+                data_key = data.moistureceil > TUNING.FROG_RAIN_MOISTURE
+                    and "frog_moisture_enough" or "frog_moisture_low",
             })
         end
         return entries

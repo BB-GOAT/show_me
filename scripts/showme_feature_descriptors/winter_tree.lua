@@ -9,11 +9,10 @@ local Describe = function(context)
         return nil
     end
 
-    local strings = context.modenv.MY_STRINGS
     if days >= 4 then
-        return { description = strings.winter_gift_ready }
+        return { data_key = "winter_gift_ready" }
     end
-    return { description = string.format(strings.winter_gift_wait, math.ceil(4 - days)) }
+    return { data_key = "winter_gift_wait", params = { math.ceil(4 - days) } }
 end
 
 return {
