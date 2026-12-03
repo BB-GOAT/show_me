@@ -39,12 +39,6 @@ end
 
 local function SetupLanguage(lang_config)
     local lang = lang_config
-    if lang == nil then
-        lang = GetModConfigData("lang", true)
-    end
-    if lang == nil or lang == "auto" then
-        lang = GetModConfigData("lang")
-    end
     if lang == nil or lang == "auto" then
         lang = _G.LanguageTranslator.defaultlang or "en"
     end

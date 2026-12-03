@@ -45,8 +45,9 @@ local function SkipSpace(label, client_config)
 end
 
 
+local forbid_hover = "客户端选中时隐藏个人提示，服务器选中时停止向所有玩家发送该信息"
+
 local color_options = {
-    { description = "默认", data = -1, },
     { description = "0%", data = 0, },
     { description = "10%", data = 0.1, },
     { description = "20%", data = 0.2, },
@@ -65,7 +66,7 @@ configuration_options =
 {
     SkipSpace("信息控制"),
     {
-        name = "lang",
+        name = "language",
         label = "语言 Language",
         --hover = "",
         options =
@@ -77,42 +78,43 @@ configuration_options =
         },
         default = "auto",
         live_config = true,
+        client = true,
     },
     {
-        name = "food_style",
+        name = "show_food_stats_style",
         label = "食物属性样式",
         options =
         {
-            { description = "默认", data = 0, hover = "默认是 \"详细\"" },
             { description = "详细", data = 1, hover = "饥饿: +12.5 / 精神: -10 / 生命: +3" },
             { description = "简洁", data = 2, hover = "+12.5 / -10 / +3" },
         },
-        default = 0,
+        default = 1,
         live_config = true,
+        client = true,
     },
     {
-        name = "food_order",
-        label = "食物属性格式",
+        name = "show_food_stats_order",
+        label = "食物属性顺序",
         options =
         {
-            { description = "默认", data = 0, hover = "默认是 \"标准\"" },
             { description = "标准", data = 1, hover = "饥饿 / 精神 / 生命" },
-            { description = "自定", data = 2, hover = "生命 / 饥饿 / 精神" },
+            { description = "生命优先", data = 2, hover = "生命 / 饥饿 / 精神" },
         },
-        default = 0,
+        default = 1,
         live_config = true,
+        client = true,
     },
     {
-        name = "food_estimation",
+        name = "show_perish_estimate",
         label = "预计腐烂",
-        hover = "预测食物腐烂时间！",
+        hover = "显示物品的腐烂预测，不影响宠物饥饿倒计时和生物寿命",
         options =
         {
-            { description = "默认", data = -1, hover = "是" },
-            { description = "否", data = 0, hover = "否" },
-            { description = "是", data = 1, hover = "是" },
+            { description = "关闭", data = 0, hover = "否" },
+            { description = "开启", data = 1, hover = "是" },
+            { description = "禁止", data = 2, hover = forbid_hover },
         },
-        default = -1,
+        default = 1,
         live_config = true,
     },
     {
@@ -127,42 +129,41 @@ configuration_options =
         },
         default = 2,
         live_config = true,
+        client = true,
     },
     {
-        name = "show_food_units",
+        name = "show_food_ingredient_units",
         label = "显示食物单位",
         hover = "显示食物单位，比如肉类、蔬菜类、水果类！",
         options =
         {
-            { description = "默认", data = -1, hover = "是" },
-            { description = "否", data = 0, hover = "否" },
-            { description = "是", data = 1, hover = "是" },
-            { description = "禁止", data = 2, hover = "服务端将不会发送属性信息给客户端" },
+            { description = "关闭", data = 0, hover = "否" },
+            { description = "开启", data = 1, hover = "是" },
+            { description = "禁止", data = 2, hover = forbid_hover },
         },
-        default = -1,
+        default = 1,
         live_config = true,
     },
     {
-        name = "show_uses",
-        label = "显示工具用途",
+        name = "show_tool_remaining_uses",
+        label = "显示工具剩余次数",
         hover = "",
         options =
         {
-            { description = "默认", data = -1, hover = "是" },
-            { description = "否", data = 0, hover = "否" },
-            { description = "是", data = 1, hover = "是" },
-            { description = "禁止", data = 2, hover = "服务端将不会发送属性信息给客户端" },
+            { description = "关闭", data = 0, hover = "否" },
+            { description = "开启", data = 1, hover = "是" },
+            { description = "禁止", data = 2, hover = forbid_hover },
         },
-        default = -1,
+        default = 1,
         live_config = true,
     },
     {
-        name = "show_nutrients",
+        name = "show_fertilizer_values",
         label = "显示肥料值",
         hover = "",
         options =
         {
-            { description = "关闭", data = false, hover = "" },
+            { description = "关闭/禁止", data = false, hover = forbid_hover },
             { description = "详细", data = 1, hover = "催长剂: 8 / 堆肥: 8 / 粪肥: 32" },
             { description = "简洁", data = 2, hover = "肥料: 8 / 8 / 32" },
         },
@@ -176,20 +177,20 @@ configuration_options =
         options =
         {
             { description = "自动", data = -1, hover = "取决于安装的模组" },
-            { description = "否", data = 0, hover = "鼠标指针查看生物将不显示血量" },
-            { description = "是", data = 1, hover = "显示鼠标指针下的生物血量" },
-            { description = "禁止", data = 2, hover = "服务端将不会发送属性信息给客户端" },
+            { description = "关闭", data = 0, hover = "鼠标指针查看生物将不显示血量" },
+            { description = "开启", data = 1, hover = "显示鼠标指针下的生物血量" },
+            { description = "禁止", data = 2, hover = forbid_hover },
         },
         default = 1,
         live_config = true,
     },
     {
-        name = "show_fueled",
-        label = "穿戴装备天数",
+        name = "show_equipment_fuel_time",
+        label = "穿戴装备耐久时间",
         hover = "",
         options =
         {
-            { description = "关闭", data = false, hover = "不显示" },
+            { description = "关闭/禁止", data = false, hover = forbid_hover },
             { description = "时间", data = 1, hover = "耐久: 1:19" },
             { description = "天数", data = 2, hover = "耐久: 6.8 天" },
             { description = "两者", data = 3, hover = "耐久: 3:59 ( 0.5 天 )" },
@@ -200,10 +201,10 @@ configuration_options =
     {
         name = "show_fuel",
         label = "物品燃料值",
-        hover = "显示物品的燃料值，例如草、木材、腐烂食物等",
+        hover = "显示物品的燃料值和火堆的燃烧效率",
         options =
         {
-            { description = "关闭", data = false, hover = "关闭后火堆的燃烧效率也将隐藏" },
+            { description = "关闭/禁止", data = false, hover = forbid_hover },
             { description = "开启", data = true, hover = "燃料值: 0:30" },
         },
         default = true,
@@ -212,41 +213,42 @@ configuration_options =
     {
         name = "show_planar_resist",
         label = "显示位面抵抗",
-        hover = "在显示工具、武器攻击附加显示位面抵抗造成的伤害",
+        hover = "显示武器对位面抵抗目标的伤害，以及生物是否拥有位面抵抗",
         options =
         {
-            { description = "关闭", data = false, hover = "关闭后生物上显示“拥有位面抵抗”也将隐藏" },
+            { description = "关闭/禁止", data = false, hover = forbid_hover },
             { description = "开启", data = true, hover = "攻击力: 68 ( 位抗: 41.3 )" },
         },
         default = true,
         live_config = true,
     },
     {
-        name = "T_crop_mode",
+        name = "show_crop_stress",
         label = "农作物状态显示",
-        hover = "例如缺肥料、水分、家族、有杂草等，成长计时不受影响",
+        hover = "例如缺肥料、水分、家族、有杂草等，成长计时不受影响。\n只有服务器选择「禁止」才会对所有玩家隐藏作物状态",
         options = {
             { description = "开启", data = 2 },
-            { description = "耕作先驱帽/沃姆伍德", data = 1, hover = "需装备耕作先驱帽或园艺帽才能查看，沃姆伍德可直接查看" },
+            { description = "需园艺装备或沃姆伍德", data = 1, hover = "需装备耕作先驱帽/园艺帽或选择沃姆伍德才能查看。服务器选此档时玩家仍可「开启」直接查看" },
             { description = "关闭", data = 0 },
+            { description = "禁止", data = 3, hover = forbid_hover },
         },
         default = 2,
         live_config = true,
     },
     {
-        name = "show_buddle_item",
+        name = "show_bundle_contents",
         label = "显示捆绑包内容",
         options =
         {
-            { description = "是", data = 1 },
-            { description = "否", data = 0 },
+            { description = "开启", data = 1 },
+            { description = "关闭/禁止", data = 0, hover = forbid_hover },
         },
         default = 1,
         live_config = true,
     },
     {
         name = "item_info_mod",
-        label = "兼容item info模组",
+        label = "兼容 Item Info 模组",
         hover = "如果打开，Show me将不显示与item info相同的信息",
         options =
         {
@@ -262,7 +264,7 @@ configuration_options =
         hover = "显示拟态物品的显形倒计时及暂停状态",
         options =
         {
-            { description = "关闭", data = false },
+            { description = "关闭/禁止", data = false, hover = forbid_hover },
             { description = "开启", data = true, hover = "拟态显形: 0:30" },
         },
         default = true,
@@ -274,9 +276,9 @@ configuration_options =
         hover = "显示赃物袋中已生成的重要战利品。默认关闭；服务器设为禁止时，所有客户端均无法查看",
         options =
         {
-            { description = "否", data = 0 },
-            { description = "是", data = 1 },
-            { description = "禁止", data = 2, hover = "服务端将不会发送战利品信息给客户端" },
+            { description = "关闭", data = 0 },
+            { description = "开启", data = 1 },
+            { description = "禁止", data = 2, hover = forbid_hover },
         },
         default = 0,
         live_config = true,
@@ -287,9 +289,9 @@ configuration_options =
         hover = "显示鱼和巨大作物的重量及其在重量范围中的百分比。默认关闭；服务器设为禁止时，所有客户端均无法查看",
         options =
         {
-            { description = "否", data = 0 },
-            { description = "是", data = 1 },
-            { description = "禁止", data = 2, hover = "服务端将不会发送重量信息给客户端" },
+            { description = "关闭", data = 0 },
+            { description = "开启", data = 1 },
+            { description = "禁止", data = 2, hover = forbid_hover },
         },
         default = 0,
         live_config = true,
@@ -331,30 +333,33 @@ configuration_options =
         live_config = true,
         client = true,
     },
-    SkipSpace("物品查找高亮颜色"),
+    SkipSpace("物品查找高亮颜色", true),
     {
-        name = "chestR",
+        name = "highlight_red",
         label = "红色值",
         hover = "拿起物品或查看配方材料时，高亮同类物品；红绿蓝全为0%或100%时无彩色效果",
         options = color_options,
-        default = -1,
+        default = 0.3,
         live_config = true,
+        client = true,
     },
     {
-        name = "chestG",
+        name = "highlight_green",
         label = "绿色值",
         hover = "拿起物品或查看配方材料时，高亮同类物品；红绿蓝全为0%或100%时无彩色效果",
         options = color_options,
-        default = -1,
+        default = 1,
         live_config = true,
+        client = true,
     },
     {
-        name = "chestB",
+        name = "highlight_blue",
         label = "蓝色值",
         hover = "拿起物品或查看配方材料时，高亮同类物品；红绿蓝全为0%或100%时无彩色效果",
         options = color_options,
-        default = -1,
+        default = 1,
         live_config = true,
+        client = true,
     },
     SkipSpace("其它"),
     {

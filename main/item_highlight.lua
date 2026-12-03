@@ -109,7 +109,7 @@ local function SetEntityHighlight(inst, matches)
         end
     elseif inst.AnimState then
         if matches then
-            inst.AnimState:SetMultColour(config.chestR, config.chestG, config.chestB, 1)
+            inst.AnimState:SetMultColour(config.highlight_red, config.highlight_green, config.highlight_blue, 1)
         else
             inst.AnimState:SetMultColour(1, 1, 1, 1) -- 取消高亮时恢复默认颜色，不保存原色。
         end
@@ -276,8 +276,8 @@ local function TintImage(image, matches) -- image：图标或附加图层；matc
     if matches then
         image._showme_original_tint = image._showme_original_tint or image.tint -- 高亮前的 RGBA 表
         local alpha, tint = image._showme_original_tint[4], image.tint -- 原透明度，当前图标颜色
-        if tint[1] ~= config.chestR or tint[2] ~= config.chestG or tint[3] ~= config.chestB or tint[4] ~= alpha then
-            image:SetTint(config.chestR, config.chestG, config.chestB, alpha)
+        if tint[1] ~= config.highlight_red or tint[2] ~= config.highlight_green or tint[3] ~= config.highlight_blue or tint[4] ~= alpha then
+            image:SetTint(config.highlight_red, config.highlight_green, config.highlight_blue, alpha)
         end
     elseif image._showme_original_tint then
         image:SetTint(unpack(image._showme_original_tint))

@@ -16,17 +16,12 @@ local function CanViewCropStress(viewer)
 end
 
 local Describe = function(self, context)
-    -- T_crop_mode 档位：0 关 / 1 耕作先驱帽或沃姆伍德才显示 / 2 开
-    -- 客户端显式配置优先
-    local T_crop_mode = context.config.client.T_crop_mode
-    if T_crop_mode == nil then
-        T_crop_mode = context.config.server.T_crop_mode
-    end
-    if not T_crop_mode or T_crop_mode == 0 or not self.stress_points then
+    local mode = context.config.client.show_crop_stress
+    if context.config.server.show_crop_stress == 3 or (mode ~= 1 and mode ~= 2) or not self.stress_points then
         return nil
     end
     -- 帽子档：需装备耕作先驱帽或园艺帽，沃姆伍德可直接查看
-    if T_crop_mode == 1 and not CanViewCropStress(context.player) then
+    if mode == 1 and not CanViewCropStress(context.player) then
         return nil
     end
 

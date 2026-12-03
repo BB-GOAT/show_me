@@ -11,11 +11,7 @@ local Describe = function(self, context)
     if item_info_mod == 0 then
         item_info_mod = context.config.server.item_info_mod
     end
-    -- show_planar_resist：客户端显式关闭优先，客户端为默认档(true)时跟随服务器设置
-    local show_planar_resist = context.config.client.show_planar_resist
-    if show_planar_resist then
-        show_planar_resist = context.config.server.show_planar_resist
-    end
+    local show_planar_resist = context.config.client.show_planar_resist and context.config.server.show_planar_resist
 
     if self.damagemultiplier and self.damagemultiplier ~= 1 then
         --伤害增加百分比。 例如，女武神 +25%

@@ -80,68 +80,52 @@ end
 local TheNet = _G.TheNet
 local SERVER_SIDE = TheNet:GetIsServer()    --服务器
 local CLIENT_SIDE = TheNet:GetIsClient() or (SERVER_SIDE and not TheNet:IsDedicated())    --本地
-local show_naughtiness = GetModConfigData("Show_naughtiness") -- 显示淘气值
+local server_config = {}
+local client_config = {}
+local player_config = {}
 
--- 服务器端模组配置
-local server_config = {
-    food_order = GetModConfigData("food_order"), -- 食物属性格式
-    food_style = GetModConfigData("food_style"), -- 食物属性样式
-    display_hp = GetModConfigData("display_hp"), -- 显示血量
-    food_estimation = GetModConfigData("food_estimation"), -- 预计腐烂
-    show_food_units = GetModConfigData("show_food_units"), -- 显示食物单位
-    show_uses = GetModConfigData("show_uses"), -- 显示工具用途
-    show_buddle_item = GetModConfigData("show_buddle_item"), -- 显示捆绑包内容
-    item_info_mod = GetModConfigData("item_info_mod"), -- 兼容item info模组
-    perish_style = GetModConfigData("perish_style"), -- 食物腐烂样式
-    show_nutrients = GetModConfigData("show_nutrients"), -- 显示肥料值
-    show_fuel = GetModConfigData("show_fuel"), -- 物品燃料值
-    show_fueled = GetModConfigData("show_fueled"), -- 穿戴装备天数
-    show_itemmimic = GetModConfigData("show_itemmimic"), -- 显示拟态信息
-    show_planar_resist = GetModConfigData("show_planar_resist"), -- 显示位面抵抗
-    T_crop_mode = GetModConfigData("T_crop_mode"), -- 农作物状态显示
-    show_klaus_sack_loot = GetModConfigData("show_klaus_sack_loot"), -- 显示赃物袋重要战利品
-    show_weight = GetModConfigData("show_weight"), -- 显示鱼、巨大作物的重量
-}
-
--- 高亮颜色优先使用客户端配置，其次服务器配置，最后使用默认值。
-local function ResolveChannel(value, name, fallback) -- value：配置值；name：配置项名；fallback：默认色值
-    value = _G.tonumber(value)
-    if value == nil or value < 0 then
-        value = _G.tonumber(GetModConfigData(name))
-    end
-    return value and value >= 0 and value or fallback
+local host_overrides
+if SERVER_SIDE and CLIENT_SIDE then
+    host_overrides = _G.KnownModIndex:LoadModOverides()[modname]
+    host_overrides = host_overrides and host_overrides.configuration_options
 end
 
--- 客户端模组配置
-local client_config = {
-    food_order = GetModConfigData("food_order", true), -- 食物属性格式
-    food_style = GetModConfigData("food_style", true), -- 食物属性样式
-    display_hp = GetModConfigData("display_hp", true), -- 显示血量
-    food_estimation = GetModConfigData("food_estimation", true), -- 预计腐烂
-    show_food_units = GetModConfigData("show_food_units", true), -- 显示食物单位
-    show_uses = GetModConfigData("show_uses", true), -- 显示工具用途
-    show_buddle_item = GetModConfigData("show_buddle_item", true), -- 显示捆绑包内容
-    item_info_mod = GetModConfigData("item_info_mod", true), -- 兼容item info模组
-    perish_style = GetModConfigData("perish_style", true), -- 食物腐烂样式
-    show_nutrients = GetModConfigData("show_nutrients", true), -- 显示肥料值
-    show_fuel = GetModConfigData("show_fuel", true), -- 物品燃料值
-    show_fueled = GetModConfigData("show_fueled", true), -- 穿戴装备天数
-    show_itemmimic = GetModConfigData("show_itemmimic", true), -- 显示拟态信息
-    show_planar_resist = GetModConfigData("show_planar_resist", true), -- 显示位面抵抗
-    T_crop_mode = GetModConfigData("T_crop_mode", true), -- 农作物状态显示
-    show_klaus_sack_loot = GetModConfigData("show_klaus_sack_loot", true), -- 显示赃物袋重要战利品
-    show_weight = GetModConfigData("show_weight", true), -- 显示鱼、巨大作物的重量
+for _, option in ipairs(modinfo.configuration_options) do
+    local name = option.name
+    if name ~= "" then
+        if SERVER_SIDE and not option.client then
+            local value
+            if CLIENT_SIDE then
+                -- 原版主机的两套存档共用 saved 字段，分别读取服务器存档和世界覆盖值
+                value = host_overrides and host_overrides[name]
+                if value == nil then
+                    value = option.saved_server
+                end
+            else
+                value = option.saved
+            end
+            if value == nil then
+                value = option.default
+            end
+            server_config[name] = value
+        end
 
-    ---------------------------------------------------------------------------------------------------
+        local local_value = option.saved_client
+        if local_value == nil then
+            local_value = option.default
+        end
+        if option.live_config then
+            client_config[name] = local_value
+        end
+    end
+end
 
-    highlight_containers = GetModConfigData("highlight_containers", true), -- 高亮容器（含恶液箱料理）
-    highlight_inventory = GetModConfigData("highlight_inventory", true), -- 高亮物品栏等界面图标
-    highlight_ground = GetModConfigData("highlight_ground", true), -- 高亮地面物品
-    chestR = ResolveChannel(GetModConfigData("chestR", true), "chestR", 0.3), -- 高亮红色值
-    chestG = ResolveChannel(GetModConfigData("chestG", true), "chestG", 1), -- 高亮绿色值
-    chestB = ResolveChannel(GetModConfigData("chestB", true), "chestB", 1), -- 高亮蓝色值
-}
-local player_config = {}
+local show_naughtiness
+if SERVER_SIDE then
+    show_naughtiness = server_config.Show_naughtiness -- 兼容主机环境，避免实时修改配置后依旧读取存档设置
+else
+    show_naughtiness = GetModConfigData("Show_naughtiness")
+end
 
 -- 定义语言表(定义在模组环境以便其它模组调用)
 MY_DATA = {}
@@ -150,7 +134,7 @@ SHOWME_STRINGS = MY_STRINGS  -- 用于兼容其它模组（其它模组会读这
 
 -- 加载语言
 local language_data = Import(MODROOT .. "main/language.lua", env)
-language_data.SetupLanguage()
+language_data.SetupLanguage(client_config.language)
 MY_DATA_BY_ID = language_data.HintKeys
 
 local renderers_data = Import(MODROOT .. "main/renderers.lua", env)
@@ -165,10 +149,9 @@ highlight_data.SetConfigTable(client_config)
 -- 游戏内实时修改配置
 Import(MODROOT .. "main/hint_system.lua", env) -- 信息显示
 local SetupChangeModSettings = Import(MODROOT .. "main/change_modsettings.lua", env)
-SetupChangeModSettings(client_config, player_config, {
+local SendPlayerConfig = SetupChangeModSettings(client_config, player_config, {
     SetupLanguage = language_data.SetupLanguage,
     RefreshChests = highlight_data.Refresh,
-    ResolveChannel = ResolveChannel,
 })
 
 Import(MODROOT .. "main/temperature_client.lua", env) -- 温度相关
@@ -203,7 +186,7 @@ if CLIENT_SIDE then
             OnShowMeNaughtyAction() -- 初始化 综合状态显示 模组显示的淘气值默认信息
         end
 
-        SendModRPCToServer(MOD_RPC.ShowMe.SendConfig, _G.ZipAndEncodeString(client_config)) -- 发送本地模组配置
+        SendPlayerConfig()
     end)
 end
 
@@ -455,10 +438,10 @@ end
 -------------------------------------------------- HOST & CLIENT AGAIN --------------------------------------------------
 
 PrefabFiles = { "showme_range" } --加载prefab文件
-if GetModConfigData("Show_range") and SERVER_SIDE then --范围显示功能
+if server_config.Show_range then --范围显示功能
     modimport("main/showme_range_indicators.lua")
 end
 
-if show_naughtiness then --显示淘气值加载的文件
+if show_naughtiness then
     modimport("main/showme_naughtiness.lua")
 end

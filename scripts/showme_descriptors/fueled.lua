@@ -15,19 +15,12 @@ local Describe = function(self, context)
     local entity = context.entity
     local prefab = entity.prefab
     local config = context.config.client
-    -- show_fuel / show_fueled：客户端显式设置优先，客户端为默认档（true / 3）时跟随服务器设置
-    local show_fuel = config.show_fuel
-    if show_fuel then
-        show_fuel = context.config.server.show_fuel
-    end
-    local show_fueled = config.show_fueled
-    if show_fueled == 3 then
-        show_fueled = context.config.server.show_fueled
-    end
+    local show_fuel = config.show_fuel and context.config.server.show_fuel
+    local wear_style = config.show_equipment_fuel_time
     local percent = self:GetPercent()
     local show_structure = percent > 0 and (SPICIAL_STRUCTURES[prefab] or entity:HasTag("structure"))
     local fuel_type, secondary_type = self.fueltype, self.secondaryfueltype
-    local show_wear = show_fueled ~= false and not entity:HasTag("hide_percentage") and (
+    local show_wear = wear_style and context.config.server.show_equipment_fuel_time and not entity:HasTag("hide_percentage") and (
         (fuel_type == FUELTYPE.USAGE or secondary_type == FUELTYPE.USAGE) and not (self.no_sewing or entity:HasTag("heatrock"))
         or fuel_type == FUELTYPE.CAVE or secondary_type == FUELTYPE.CAVE
         or fuel_type == FUELTYPE.WORMLIGHT or secondary_type == FUELTYPE.WORMLIGHT
@@ -42,8 +35,7 @@ local Describe = function(self, context)
 
     -- 正速率的未使用物品仍预览恢复使用后的时长；零速率或回充时没有耗尽倒计时
     local fuel_time = GetFuelTime(self)
-    local efficiency = show_structure and show_fuel ~= false and self.bonusmult ~= nil and self.bonusmult > 1 and self.bonusmult
-    local wear_style = (show_fueled == 1 or show_fueled == 2) and show_fueled or 3
+    local efficiency = show_structure and show_fuel and self.bonusmult ~= nil and self.bonusmult > 1 and self.bonusmult
     local wear_days = fuel_time and show_wear and wear_style ~= 1
         and context.utils.round2(fuel_time / TUNING.TOTAL_DAY_TIME, 2) or nil
     return {

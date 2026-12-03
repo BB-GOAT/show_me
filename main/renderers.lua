@@ -24,20 +24,6 @@ local function SetConfigTable(config_table)
     live_config = config_table
 end
 
-local function GetRenderConfig(config_name)
-    local value
-    if live_config then
-        value = live_config[config_name]
-    else
-        value = GetModConfigData(config_name, true)
-    end
-    -- 食物格式与样式的默认档(0)跟随服务端；腐烂样式的 0 是实际选项，保持原值
-    if value == 0 and (config_name == "food_order" or config_name == "food_style") then
-        value = GetModConfigData(config_name) or 0
-    end
-    return value
-end
-
 local function DefaultDisplayFn(arr) --输入有一个特殊的结构：{ data, param }。 data 是对 MY_DATA 元素的引用，param 是对数组 p 的引用。
     if arr.data == nil then
         return arr.param_str --以来自服务器的形式显示字符串（没有第一个字符）。 对“@”符号的适配
@@ -426,16 +412,16 @@ end
 --食物信息
 MY_DATA.food.fn = function(arr)
     local hg,sn,hp = arr.param[1],arr.param[2],arr.param[3]
-    local food_order = GetRenderConfig("food_order")
-    local food_style = GetRenderConfig("food_style")
-    if food_order <= 1 then
-        if food_style <= 1 then
+    local show_food_stats_order = live_config.show_food_stats_order
+    local show_food_stats_style = live_config.show_food_stats_style
+    if show_food_stats_order <= 1 then
+        if show_food_stats_style <= 1 then
             return MY_DATA.hunger.desc .. " "..hg.." / "..MY_DATA.sanity.desc.." "..sn.." / "..MY_DATA.hp.desc.." "..hp
         else
             return hg.." / "..sn.." / "..hp
         end
     else
-        if food_style <= 1 then
+        if show_food_stats_style <= 1 then
             return MY_DATA.hp.desc.." "..hp.." / "..MY_DATA.hunger.desc.." "..hg.." / "..MY_DATA.sanity.desc.." "..sn
         else
             return hp.." / "..hg.." / "..sn
@@ -474,7 +460,7 @@ MY_DATA.perish.fn = function(arr)
         return desc .. t1 .. days
     end
 
-    local perish_style = GetRenderConfig("perish_style")
+    local perish_style = live_config.perish_style
     if perish_style == 1 then	-- 阶段：距离不新鲜 / 变质 / 腐烂
         if stage == "stale" then
             desc = MY_STRINGS.perishable.stale_in

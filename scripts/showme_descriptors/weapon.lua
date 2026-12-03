@@ -55,11 +55,7 @@ local Describe = function(self, context)
             table.insert(entries, { data_key = "basedmg", params = { utils.round2(entity.basedamage, 1) } })
         end
     elseif damage and damage > 0 then
-        -- show_planar_resist：客户端显式关闭优先，客户端为默认档(true)时跟随服务器设置
-        local show_planar_resist = context.config.client.show_planar_resist
-        if show_planar_resist then
-            show_planar_resist = context.config.server.show_planar_resist
-        end
+        local show_planar_resist = context.config.client.show_planar_resist and context.config.server.show_planar_resist
         local r = damage
         local tm_buff = utils.GetDebuffTime(context.player, "buff_attack")
         if tm_buff then

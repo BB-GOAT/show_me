@@ -6,6 +6,9 @@ local Describe = function(self, context)
             params = { context.utils.round2(self:GetTimeToDry() / TUNING.TOTAL_DAY_TIME, 2) },
         }
     elseif self.IsDone and self:IsDone() and self.GetTimeToSpoil then
+        if context.config.server.show_perish_estimate == 2 or context.config.client.show_perish_estimate ~= 1 then
+            return nil
+        end
         return {
             data_key = "perish",
             params = { context.utils.round2(self:GetTimeToSpoil() / TUNING.TOTAL_DAY_TIME, 2) },

@@ -5,8 +5,6 @@ local TheNet = _G.TheNet
 local SERVER_SIDE = TheNet:GetIsServer()    --服务器
 local CLIENT_SIDE = TheNet:GetIsClient() or (SERVER_SIDE and not TheNet:IsDedicated())    --本地
 
-local show_naughtiness = GetModConfigData("Show_naughtiness") -- 显示淘气值
-
 local function printinvalid(rpcname, player) -- 客户端发送无效RPC时的处理
     print(string.format("Invalid %s RPC from (%s) %s", rpcname, player.userid or "", player.name or ""))
 
@@ -244,17 +242,15 @@ do
     AddPrefabPostInit("player_classified",function(inst)
         inst.showme_hint2 = ""
         inst.net_showme_hint2 = _G.net_string(inst.GUID, "showme_hintbua.", "showme_hint_dirty2")
-        if show_naughtiness then
-            inst.net_showme_kramped = {
-                actions = _G.net_smallbyte(inst.GUID, "showme_kramped_actions", "showme_kramped_dirty"),
-                threshold = _G.net_smallbyte(inst.GUID, "showme_kramped_threshold", "showme_kramped_dirty"),
-            }
-        end
+        inst.net_showme_kramped = {
+            actions = _G.net_smallbyte(inst.GUID, "showme_kramped_actions", "showme_kramped_dirty"),
+            threshold = _G.net_smallbyte(inst.GUID, "showme_kramped_threshold", "showme_kramped_dirty"),
+        }
         if CLIENT_SIDE then
             inst:ListenForEvent("showme_hint_dirty2",function(inst)
                 inst.showme_hint2 = inst.net_showme_hint2:value()
             end)
-            if show_naughtiness then
+            if OnShowMeNaughtyAction then
                 inst:ListenForEvent("showme_kramped_dirty",function(inst)
                     OnShowMeNaughtyAction() -- 见 showme_naughtiness.lua
                 end)

@@ -2,8 +2,7 @@
 -- 通过 /showme 命令打开客户端配置屏幕，点“应用”后无需重启立即生效：
 
 local TheNet = _G.TheNet
-local SERVER_SIDE = TheNet:GetIsServer()    --服务器
-local CLIENT_SIDE = TheNet:GetIsClient() or (SERVER_SIDE and not TheNet:IsDedicated())    --本地
+local CLIENT_SIDE = TheNet:GetIsClient() or (TheNet:GetIsServer() and not TheNet:IsDedicated())
 
 local function printinvalid(rpcname, player)
     print(string.format("Invalid %s RPC from (%s) %s", rpcname, player.userid or "", player.name or ""))
@@ -12,8 +11,12 @@ end
 
 ---@param client_config table modmain.lua 的内存客户端配置表（直接覆盖其内容）
 ---@param player_config table modmain.lua 的玩家个性化配置表（服务器端使用）
----@param deps table 模块依赖：SetupLanguage/RefreshChests/ResolveChannel，由 modmain.lua 注入
+---@param deps table 由 modmain.lua 注入的本地语言和高亮更新函数
 return function(client_config, player_config, deps)
+    local function SendPlayerConfig()
+        SendModRPCToServer(MOD_RPC.ShowMe.SendConfig, _G.ZipAndEncodeString(client_config))
+    end
+
     --- 应用配置屏幕提交的客户端配置：覆盖内存配置表与本地效果，并同步给服务器
     ---@param keyed_settings table {配置名 = 新值}，来自配置屏幕“应用”时提交的数据
     local function ApplyLiveConfig(keyed_settings)
@@ -28,22 +31,13 @@ return function(client_config, player_config, deps)
             end
         end
 
-        -- 箱子高亮颜色（优先使用客户端配置其次服务器）
-        client_config.chestR = deps.ResolveChannel(client_config.chestR, "chestR", 0.3)
-        client_config.chestG = deps.ResolveChannel(client_config.chestG, "chestG", 1)
-        client_config.chestB = deps.ResolveChannel(client_config.chestB, "chestB", 1)
-        if deps.RefreshChests ~= nil then
-            deps.RefreshChests() -- 应用新的高亮颜色
+        deps.RefreshChests()
+        if keyed_settings.language ~= nil then
+            deps.SetupLanguage(client_config.language)
         end
 
-        -- 应用语言配置
-        if keyed_settings.lang ~= nil and deps.SetupLanguage ~= nil then
-            deps.SetupLanguage(keyed_settings.lang)
-        end
-
-        -- 把新配置同步给服务器，服务器将其存为本玩家的个性化配置（player_config）
         if CLIENT_SIDE and _G.ThePlayer ~= nil then
-            SendModRPCToServer(MOD_RPC.ShowMe.SendConfig, _G.ZipAndEncodeString(client_config))
+            SendPlayerConfig()
         end
     end
 
@@ -76,7 +70,19 @@ return function(client_config, player_config, deps)
             end
         end
         for index = #screen.options, 1, -1 do
-            if not keep[index] then
+            if keep[index] then
+                local option = screen.options[index]
+                local value = client_config[option.name]
+                if value ~= nil then
+                    option.value = value
+                    if screen.optionwidgets then
+                        screen.optionwidgets[index].initial_value = value
+                        screen.optionwidgets[index].selected_value = value
+                    else
+                        option.initial_value = value
+                    end
+                end
+            else
                 table.remove(screen.options, index)
                 if screen.optionwidgets then
                     table.remove(screen.optionwidgets, index)
@@ -137,11 +143,11 @@ return function(client_config, player_config, deps)
         end
 
         local valid_config = {}
-        for config_name in pairs(client_config) do
-            local value = config[config_name]
+        for name in pairs(client_config) do
+            local value = config[name]
             local value_type = _G.type(value)
             if value_type == "number" or value_type == "boolean" or value_type == "string" then
-                valid_config[config_name] = value
+                valid_config[name] = value
             end
         end
         player_config[player] = valid_config
@@ -169,12 +175,5 @@ return function(client_config, player_config, deps)
     MOD_util:AddUserCommand("showme", {}, function()
         OpenShowMeConfigScreen()
     end)
-
-    -- 开启【配置扩展】模组时，把 Show Me 注册进 /recfg 面板的模组列表
-    AddGamePostInit(function()
-        local reconfigurable_mods = _G.rawget(_G, "REMI_RECONFIGURABLE_MODS")
-        if reconfigurable_mods ~= nil then
-            reconfigurable_mods[modname] = ApplyLiveConfig
-        end
-    end)
+    return SendPlayerConfig
 end
