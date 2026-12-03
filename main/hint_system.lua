@@ -6,7 +6,6 @@ local SERVER_SIDE = TheNet:GetIsServer()    --服务器
 local CLIENT_SIDE = TheNet:GetIsClient() or (SERVER_SIDE and not TheNet:IsDedicated())    --本地
 
 local show_naughtiness = GetModConfigData("Show_naughtiness") -- 显示淘气值
-local SetHintFont
 
 local function printinvalid(rpcname, player) -- 客户端发送无效RPC时的处理
     print(string.format("Invalid %s RPC from (%s) %s", rpcname, player.userid or "", player.name or ""))
@@ -55,35 +54,6 @@ do
         return c.showme_hint2:sub(i+1)
     end
     if CLIENT_SIDE then
-        local HINT_FONT_SIZE = 26 -- 实际显示字号，字库以两倍尺寸生成
-        local text_scale = _G.LOC and _G.LOC.GetTextScale() or 1
-        HINT_FONT_SIZE = HINT_FONT_SIZE / text_scale
-        local use_showme_font = GetModConfigData("use_showme_font", true)
-        local default_font_size
-
-        local function ApplyHintFont(text)
-            text:SetFont(use_showme_font and HINT_FONT or _G.UIFONT)
-            text:SetSize(use_showme_font and HINT_FONT_SIZE or default_font_size)
-        end
-
-        local function RefreshHoverers(widget)
-            if widget.name == "HoverText" then
-                ApplyHintFont(widget.text)
-            end
-            for child in pairs(widget.children or {}) do
-                RefreshHoverers(child)
-            end
-        end
-
-        SetHintFont = function(enabled)
-            use_showme_font = enabled
-            -- 仅在设置改变时遍历当前 UI，不保存控件引用或各控件的字体状态
-            local frontend = _G.TheFrontEnd
-            if frontend then
-                RefreshHoverers(frontend.screenroot)
-            end
-        end
-
         local function UnpackData(str,div)
             local pos,arr = 0,{}
             -- for each divider found
@@ -98,12 +68,6 @@ do
         local save_target
         local last_check_time = 0 --最后一次查看时间, 每 2 秒过期一次
         AddClassPostConstruct("widgets/hoverer",function(hoverer) --hoverer=self
-
-            default_font_size = default_font_size or (hoverer.text:GetSize() / text_scale) -- 读取首次初始化的实际字号，扣除 SetSize 会重复应用的语言缩放
-            if use_showme_font then
-                ApplyHintFont(hoverer.text)
-            end
-
             local old_SetString = hoverer.text.SetString
             local NEWLINES_SHIFT = {
                 '', --无信息
@@ -298,5 +262,3 @@ do
         end
     end)
 end
-
-return SetHintFont

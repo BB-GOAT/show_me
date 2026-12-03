@@ -8,16 +8,7 @@ author = "冰冰羊, 傳說覺悟, Star, +Serp"
 description = "当前版本: " .. version .. "\n" ..
 [[
 最新更新：
-- 提升拟态物品信息显示优先级
-- 兼容显示岛屿冒险植物可砍伐次数/再生倒计时
-- 高亮容器功能支持识别魔术师箱子/暗影切斯特
-- 优化玩家三维显示方式
-- 支持显示支柱信息、支持显示更多计时器（如高鸟再生倒计时）
-- 支持从“雨量计”获取下雨/停雨倒计时和青蛙雨信息
-- 支持显示鱼、巨大作物的重量（默认关闭）
-- 支持正确识别巨荒蜈(涟漪)/巨大洞穴蠕虫身体血量
-- 修复了亿些历史遗留问题（请前往创意工坊页面查看详细日志！）
-新增用于显示信息使用的专用字体（防止你查看信息时因官方字体模糊而感到阅读费力）默认关闭
+- 将Beta版代码作为正式代码，并移除所有旧版代码
 遇到问题请前往创意工坊页面留言反馈
 ]]
 
@@ -72,19 +63,6 @@ local color_options = {
 -- live_config = true：支持游戏内实时修改（/showme 面板只显示带此标记的配置项）
 configuration_options =
 {
-    {
-        name = "use_showme_font",
-        label = "信息字体",
-        hover = "设置 Show Me 提示信息使用的字体",
-        options =
-        {
-            { description = "原字体", data = false },
-            { description = "Noto Sans CJK SC", data = true },
-        },
-        default = false,
-        client = true,
-        live_config = true,
-    },
     SkipSpace("信息控制"),
     {
         name = "lang",

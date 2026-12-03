@@ -15,19 +15,6 @@ end
 
 print(modinfo.name .. " : v" .. modinfo.version)
 
-HINT_FONT = "showme_hint_font" -- show me专用字体名（用于显示提示信息）
-if not _G.TheNet:IsDedicated() then
-    Assets = {
-        Asset("FONT", "fonts/" .. HINT_FONT .. ".zip")
-    }
-
-    -- 模组资源加载完成后建立字体别名，确保创建 HUD 前已可用。
-    AddSimPostInit(function()
-        _G.TheSim:LoadFont(MODROOT .. "fonts/" .. HINT_FONT .. ".zip", HINT_FONT)
-        _G.TheSim:SetupFontFallbacks(HINT_FONT, _G.DEFAULT_FALLBACK_TABLE_OUTLINE)
-    end)
-end
-
 function Import(modulename, env)
     local f = _G.kleiloadlua(modulename)
     if f and type(f) == "function" then
@@ -176,13 +163,12 @@ local highlight_data = Import(MODROOT .. "main/item_highlight.lua", env)
 highlight_data.SetConfigTable(client_config)
 
 -- 游戏内实时修改配置
-local SetHintFont = Import(MODROOT .. "main/hint_system.lua", env) -- 信息显示
+Import(MODROOT .. "main/hint_system.lua", env) -- 信息显示
 local SetupChangeModSettings = Import(MODROOT .. "main/change_modsettings.lua", env)
 SetupChangeModSettings(client_config, player_config, {
     SetupLanguage = language_data.SetupLanguage,
     RefreshChests = highlight_data.Refresh,
     ResolveChannel = ResolveChannel,
-    SetHintFont = SetHintFont,
 })
 
 Import(MODROOT .. "main/temperature_client.lua", env) -- 温度相关
