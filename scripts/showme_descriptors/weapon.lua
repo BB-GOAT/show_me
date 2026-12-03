@@ -1,11 +1,20 @@
 -- weapon 组件：武器伤害（含增益与位面抵抗换算）、位面伤害与特殊伤害类型
 
-local function GetWeaponDamage(weapon, viewer) -- 查询无特定目标时的武器伤害
+local damage_target
+
+local function GetWeaponDamage(weapon, viewer) -- 以普通拳击袋为目标查询武器伤害
     if not weapon then
         return nil
     end
 
-    local success, damage, special_damage = pcall(weapon.GetDamage, weapon, viewer, nil) -- 第三方模组可能不会对target进行判空，需使用pcall
+    if not damage_target or not damage_target:IsValid() then
+        damage_target = SpawnPrefab("punchingbag")
+        damage_target.persists = false -- 不被游戏存档
+        damage_target.components.health:StopRegen() -- 取消自带的回血任务
+        damage_target:RemoveFromScene() -- 移出场景，隐藏模型、地图图标并关闭碰撞，保留组件供伤害查询
+    end
+
+    local success, damage, special_damage = pcall(weapon.GetDamage, weapon, viewer, damage_target)
     local planar_damage
     if success then
         planar_damage = type(special_damage) == "table" and special_damage.planar or nil
