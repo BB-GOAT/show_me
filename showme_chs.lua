@@ -1,46 +1,303 @@
 return {
-    abigail_elixir = {
-        templates = {
-            ghost_regen_seconds = "生命恢复: +%s / 秒, 持续%s 秒",
-            ghost_regen_days = "生命恢复: +%s / 秒, 持续%s 天",
-            ghost_atkf = "护盾伤害: %s",
-            ghost_atk = "获得夜间伤害, 持续 %s 天",
-            ghost_shd = "护盾时长增至 1 秒, 持续 %s 天",
-            ghost_sd = "移速 +%s%%, 持续 %s 天",
-        },
+    hint = { -- 提示标签，由加载器写入 MY_DATA 对应条目的 desc
+        -- 护甲与位面防御
+        armor = "防御: ",
+        absorb = "伤害吸收: ",
+        armor_character = "基础防御: ",
+        basearmor = "位面防御: ",
+        hardarmor = "防击飞",
+
+        -- 增益
+        buff = "增益",
+
+        -- 巢穴生物数量
+        children = "生物: ",
+
+        -- 战斗属性
+        resist = "抵抗: ",
+        dmg_character = "基础伤害: ",
+        strength = "攻击力: ",
+
+        -- 驯化与顺从度
+        obedience = "顺从: ",
+        domest = "驯服: ",
+
+        -- 食用效果
+        food = "食物: ",
+        food_temperature = "食物温度: ",
+        food_memory = "效果",
+
+        -- 电力
+        electric = "电力: ",
+
+        -- 装备移速
+        speed = "移速: ",
+
+        -- 农田养分、水分与作物压力
+        nutrient = "养分: ",
+        moisture = "水分: ",
+        stress_tag = " ",
+
+        -- 工具使用次数
+        uses_of = "耐久：",
+
+        -- 追随者与物品所有者
+        loyal = "忠诚:",
+        owner = "跟随者: ",
+
+        -- 烹煮食材单位
+        units_of = "单位",
+
+        -- 容器保鲜
+        frigde = "冰箱",
+
+        -- 好感度
+        friendlevels = "好感度: ",
+
+        -- 燃料和装备剩余时间
+        fueled_details = "耐久: ",
+        fuel = "燃料: ",
+
+        -- 生长阶段与时间
+        crop = "",
+        grow_in = "距离成长: ",
+        growable = "成长: ",
+
+        -- 收获数量
+        harvest = "收获: ",
+
+        -- 生命与治疗量
+        hp = "生命:",
+
+        -- 饥饿值
+        hunger = "饥饿:",
+
+        -- 保暖与隔热
+        warm = "保暖: ",
+        summer = "隔热: ",
+
+        -- 克劳斯赃物袋
+        klaus_sack_loot = "重要战利品:",
+
+        -- 船桨划桨力
+        force = "动力: ",
+
+        -- 腐烂、死亡与晾晒倒计时
+        perish = "距离腐烂: ",
+        will_die = "剩余: ",
+        will_dry = "剩余: ",
+        perish_product = " ",
+        fresh = "达到最新鲜",
+
+        -- 池塘鱼类
+        fishes = "鱼数量: ",
+        fish = "鱼: ",
+
+        -- 修理量
+        repairer = "修理: ",
+
+        -- 精神值和精神光环
+        sanity = "精神: ",
+        sanity_character = "精神:",
+        sanityaura = "精神: ",
+
+        -- 季节与剩余天数
+        S2 = "现在是夏天",
+        S4 = "现在是秋天",
+        remaining_days = "剩余天数: ",
+        S3 = "现在是春天",
+        S1 = "现在是冬天",
+
+        -- 特殊物品说明
+        other_tag = " ",
+
+        -- 堆叠数量
+        true_number = "实际数量: ",
+
+        -- 烹饪锅产物与时间
+        cookpot = "正在烹饪: ",
+        sec = "剩余时间(秒): ",
+
+        -- 护甲与支柱的耐久度及支柱加固
+        durability = "耐久度: ",
+        reinforce = "加固: ",
+
+        -- 温度
+        temperature = "温度: ",
+
+        -- 口渴值与饮品
+        water = "水: ",
+        salt = "盐: ",
+        sip = "一口: ",
+        watergainspeed = "水分增加速度: ",
+        water_poisoned = "中毒了！",
+
+        -- 计时器和冷却时间
+        cooldown = "冷却: ",
+        just_time = " ",
+        timer = "预计: ",
+
+        -- 工具效率
+        effectiveness = "效率: ",
+
+        -- 交易获得的物品
+        trade_gold = "价值金块: ",
+        trade_rock = "价值石头: ",
+
+        -- 火山祭品与喷发
+        trade_volcano = "火山献祭: ",
+        volcano_erupt = "距离喷发: ",
+        volcano_erupting = "火山喷发中",
+
+        -- 防水系数
+        waterproof = "防水: ",
+
+        -- 武器伤害、射程与特殊属性
+        dmg = "伤害: ",
+        range = "范围: ",
+        power = "造成伤害: ",
+        dmg_bonus = "伤害: ",
+        aoe = "群伤: ",
+        basedmg = "位面伤害: ",
+
+        -- 重量
+        weight = "重量:",
+
+        -- 世界降雨量与潮湿度
+        precipitationrate = "世界雨: ",
+        wetness = "世界湿润: ",
     },
 
-    armor = {
-        hints = {
-            armor = "防御: ",
-            absorb = "伤害吸收: ",
-            armor_character = "基础防御: ",
-            basearmor = "位面防御: ",
-            hardarmor = "防击飞",
-        },
+    templates = { -- 整句提示，客户端按提示键取模板并填入参数
+        -- abigail_elixir.lua
+        ghost_regen_seconds = "生命恢复: +%s / 秒, 持续%s 秒",
+        ghost_regen_days = "生命恢复: +%s / 秒, 持续%s 天",
+        ghost_atkf = "护盾伤害: %s",
+        ghost_atk = "获得夜间伤害, 持续 %s 天",
+        ghost_shd = "护盾时长增至 1 秒, 持续 %s 天",
+        ghost_sd = "移速 +%s%%, 持续 %s 天",
+
+        -- battlesong_notes.lua
+        bs_dy = "武器耐久减缓 %s%%",
+        bs_hp = "攻击生命恢复 +%s/次 (薇格弗德 %s)",
+        bs_san = "攻击精神恢复 +%s/次",
+        bs_desan = "负面精神效果 -%s%%",
+        bs_fire = "受火焰伤害减 -%s%%",
+        bs_it = "嘲讽范围内敌人",
+        bs_ip = "范围内敌人恐慌 %s 秒",
+        bs_shadow = "对月亮阵营生物伤害 +%s%%",
+        bs_shadow2 = "受到暗影阵营生物伤害 %s%%",
+        bs_lunar = "对暗影阵营生物伤害 +%s%%",
+        bs_lunar2 = "受到月亮阵营生物伤害 %s%%",
+
+        -- childspawner.lua
+        children_named = "%s: %s / %s",
+
+        -- combat.lua
+        dmgresist = "拥有位面抵抗",
+
+        -- charged_days.lua
+        charged_days = "剩余: %s 天",
+
+        -- hungerslow.lua 和 wx78_modules.lua
+        hungerslow = "饥饿减缓: %s%%",
+
+        -- compostingbin.lua
+        compost_capacity = "容量: %s / %s",
+
+        -- dryingrack.lua
+        dryingrack_item = "%s 剩余: %s 天",
+
+        -- fertilizer.lua
+        fertilizer_nutrients = "肥料: %s / %s / %s",
+        fertilizer_nutrients_detailed = "催长剂: %s / 堆肥: %s / 粪肥: %s",
+
+        -- fuel.lua 和燃料效率渲染
+        fuel_value = "燃料值: %s",
+
+        -- halloween_potion.lua
+        hpotion_bravery = "抵抗砍树和开宝箱产生蝙蝠, 持续 %s 天",
+
+        -- king_cane.lua
+        king_cane_corruption = "腐化: %s/%s",
+        king_cane_decay = "腐化衰减: %s ( %s )",
+        king_cane_gem = "宝石: %s",
+        king_cane_no_gem = "宝石: 未镶嵌",
+
+        -- minionspawner.lua
+        lureplant_progress = "眼球草: %s / %s",
+
+        -- moonstorm_static.lua
+        time_for_next_tool = "%s后需要另一个工具",
+        experiment_time = "%s后实验完成",
+
+        -- nightmare_timepiece.lua
+        nightmare_timepiece = "%s: %s",
+
+        -- pearldecorationscore.lua
+        decor_score = "装饰度: %s",
+        decor_score_disabled = "装饰度: %s (未生效)",
+
+        -- perishable.lua
+        critterhunger = "饥饿剩余: %s 天",
+
+        -- pickable.lua 和 hackable.lua
+        pickable_cycles = "采摘次数: %s / %s",
+
+        -- beerpower.lua、waterpower.lua 和 gaspower.lua
+        beerpowerpower = "不灵电力: < %s / %s >",
+        waterpowerpower = "不灵水量: < %s / %s >",
+        gaspowerpower = "不灵气体: < %s / %s >",
+
+        -- shadow_battleaxe.lua
+        shadow_battleaxe = "等级: %s / %s",
+
+        -- slingshot_upgrades.lua
+        sammo_slow = "目标移速 %s%%, 持续 %s 秒",
+        sammo_honey = "目标移速 %s%%",
+        mpl_hit = "位面加深 %s/击，持续 %s 秒",
+        shf_hit = "群聚恐怖 %s/次，共 %s 次",
+        slingshot_range = "弹弓范围: +%s",
+        ammo_speed = "子弹速度: ×%s",
+        slingshot_speed = "%s%% 概率不消耗子弹",
+
+        -- special_weapon_notes.lua
+        spice_salt = "食物血量 +%s%%",
+        batbat = "攻击吸血 %s, 精神 %s",
+        ruins_bat = "暗影触手几率: %s%%",
+        ruinshat = "保护罩几率: %s%%",
+
+        -- weapon.lua
+        dmg_with_resist = "%s %s ( 对位面抵抗: %s )",
+
+        -- winter_tree.lua
+        winter_gift_ready = "可以打开礼物",
+        winter_gift_wait = "还差 %s 天可以打开礼物",
+
+        -- world_gauge.lua
+        rain_start = "预计降雨: %s 后",
+        rain_start_unknown = "预计降雨: 暂无法预测",
+        rain_stop = "预计停雨: %s 后",
+        frog_moisture_enough = "青蛙雨: 水分条件满足",
+        frog_moisture_low = "青蛙雨: 水分不足",
+        frog_start = "青蛙雨预计开始于: %s 后",
+        frog_stop = "青蛙雨预计停止于: %s 后",
+
+        -- wx78_modules.lua
+        wx78_healthpertick = "生命恢复: +%s / %s 秒",
+        wx78_hot = "食物腐烂速度: +%s%%",
+        maxhealth = "最大生命值 +%s",
+        maxsanity = "最大精神值 +%s",
+        maxhunger = "最大饥饿值 +%s",
+        wx78_hot_cold = "食物腐烂速度: %s%%",
+        wx78_cold3 = "潮湿高于 %s%% 产生冰块",
+    },
+
+    armor = { -- 位面防御提示使用的数值单位
         point = " 点",
     },
 
-    battlesong_notes = {
-        templates = {
-            bs_dy = "武器耐久减缓 %s%%",
-            bs_hp = "攻击生命恢复 +%s/次 (薇格弗德 %s)",
-            bs_san = "攻击精神恢复 +%s/次",
-            bs_desan = "负面精神效果 -%s%%",
-            bs_fire = "受火焰伤害减 -%s%%",
-            bs_it = "嘲讽范围内敌人",
-            bs_ip = "范围内敌人恐慌 %s 秒",
-            bs_shadow = "对月亮阵营生物伤害 +%s%%",
-            bs_shadow2 = "受到暗影阵营生物伤害 %s%%",
-            bs_lunar = "对暗影阵营生物伤害 +%s%%",
-            bs_lunar2 = "受到月亮阵营生物伤害 %s%%",
-        },
-    },
-
-    buffs = {
-        hints = {
-            buff = "增益",
-        },
+    buffs = { -- 食物与香料增益提示使用的名称
         names = {
             xiaolv = "效率",
             fangyu = "防御",
@@ -52,96 +309,29 @@ return {
         },
     },
 
-    childspawner = {
-        hints = {
-            children = "生物: ",
-        },
-        templates = {
-            children_named = "%s: %s / %s",
-        },
-    },
-
-    combat = {
-        hints = {
-            resist = "抵抗: ",
-            dmg_character = "基础伤害: ",
-            strength = "攻击力: ",
-        },
+    combat = { -- 攻击力提示使用的对玩家伤害前缀
         pvp = "对你是: ",
-        templates = {
-            dmgresist = "拥有位面抵抗",
-        },
     },
 
-    charged_days = {
-        templates = {
-            charged_days = "剩余: %s 天",
-        },
-    },
-
-    common = {
+    common = { -- 计时、物品归属等提示共用的单位、状态和连接词
         of = "属于 ",
         days = " 天",
         paused = "已暂停",
         stopped = '已停止',
         _in = ' 大约 ',
         chixu = " 持续",
-        templates = {
-            hungerslow = "饥饿减缓: %s%%",
-        },
     },
 
-    compostingbin = {
-        templates = {
-            compost_capacity = "容量: %s / %s",
-        },
-    },
-
-    dryingrack = {
-        templates = {
-            dryingrack_item = "%s 剩余: %s 天",
-        },
-    },
-
-    crop = {
+    crop = { -- 作物转化的状态词
         seednum = "正在转化: ",
         fruitnum = "已转化: ",
     },
 
-    domesticatable = {
-        hints = {
-            obedience = "顺从: ",
-            domest = "驯服: ",
-        },
-    },
-
-    edible = {
-        hints = {
-            food = "食物: ",
-            food_temperature = "食物温度: ",
-            food_memory = "效果",
-        },
+    edible = { -- 食物温度提示使用的标签
         temperature = "温度",
     },
 
-    electric = {
-        hints = {
-            electric = "电力: ",
-        },
-    },
-
-    equippable = {
-        hints = {
-            speed = "移速: ",
-        },
-    },
-
-    farmplantstress = {
-        hints = {
-            nutrient = "养分: ",
-            moisture = "水分: ",
-            stress_tag = " ",
-        },
+    farmplantstress = { -- 农田养分格式和作物压力名称
         pressure = '压力( %s )',
         categories = {
             nutrients = "缺肥",
@@ -156,31 +346,11 @@ return {
         nutrients_format = "%d 水, %d 催, %d 堆, %d 粪",
     },
 
-    fertilizer = {
-        templates = {
-            fertilizer_nutrients = "肥料: %s / %s / %s",
-            fertilizer_nutrients_detailed = "催长剂: %s / 堆肥: %s / 粪肥: %s",
-        },
-    },
-
-    finiteuses = {
-        hints = {
-            uses_of = "耐久：",
-        },
-    },
-
-    follower = {
-        hints = {
-            loyal = "忠诚:",
-            owner = "跟随者: ",
-        },
+    follower = { -- 追随者永久跟随时使用的文案
         loyal_forever = "臣服",
     },
 
-    food_units = {
-        hints = {
-            units_of = "单位",
-        },
+    food_units = { -- 食材单位渲染使用的数量后缀、标签译名和潮湿度文案
         units_many = " 单位",
         tags = {
             veggie = "蔬菜", fruit = "水果", monster = "怪物肉", sweetener = "糖类", meat = "肉类", fish = "鱼类", magic = "魔法", egg = "蛋类", decoration = "鳞翅", dairy = "乳制品", fat = "油脂", inedible = "枝条", frozen = "冰", ice = "冰", seed = "种子", seeds = "种子", mogu = "蘑菇", petals_legion = "花瓣", foliage = "蕨叶", rice = "米", insectoid = "昆虫", gourd = "葫芦", gel = "黏液", jellyfish = "水母", odoy_salt = "盐", ndnr_soybean = "大豆",
@@ -197,10 +367,7 @@ return {
         moisture = "剩余水分: ",
     },
 
-    fridge = {
-        hints = {
-            frigde = "冰箱",
-        },
+    fridge = { -- 保鲜提示使用的倍率与状态文案
         norot = "永久保鲜",
         hot = "变质速度 +",
         weak = "变质速度 +",
@@ -208,28 +375,7 @@ return {
         refresh = "返鲜速度 +",
     },
 
-    friendlevels = {
-        hints = {
-            friendlevels = "好感度: ",
-        },
-    },
-
-    fuel = {
-        hints = {
-            fueled_details = "耐久: ",
-            fuel = "燃料: ",
-        },
-        templates = {
-            fuel_value = "燃料值: %s",
-        },
-    },
-
-    growable = {
-        hints = {
-            crop = "",
-            grow_in = "距离成长: ",
-            growable = "成长: ",
-        },
+    growable = { -- 生长提示使用的阶段名称和倒计时文字
         jieduan = "阶段",
         stages = {
             --所有的树:
@@ -256,193 +402,54 @@ return {
         grow_time = "@成长时间：",
     },
 
-    halloween_potion = {
-        templates = {
-            hpotion_bravery = "抵抗砍树和开宝箱产生蝙蝠, 持续 %s 天",
-        },
-    },
-
-    harvestable = {
-        hints = {
-            harvest = "收获: ",
-        },
-    },
-
-    health = {
-        hints = {
-            hp = "生命:",
-        },
-    },
-
-    hunger = {
-        hints = {
-            hunger = "饥饿:",
-        },
-    },
-
-    insulator = {
-        hints = {
-            warm = "保暖: ",
-            summer = "隔热: ",
-        },
-    },
-
-    king_cane = {
+    king_cane = { -- 国王魔杖宝石提示使用的效果说明
         gem_effects = {
             redgem = "火焰攻击", bluegem = "冰冻攻击", purplegem = "传送目标",
             orangegem = "瞬移", yellowgem = "召唤矮星", greengem = "分解目标",
         },
-        templates = {
-            king_cane_corruption = "腐化: %s/%s",
-            king_cane_decay = "腐化衰减: %s ( %s )",
-            king_cane_gem = "宝石: %s",
-            king_cane_no_gem = "宝石: 未镶嵌",
-        },
     },
 
-    klaus_sack = {
-        hints = {
-            klaus_sack_loot = "重要战利品:",
-        },
-    },
-
-    minionspawner = {
+    minionspawner = { -- 食人花长根和叶肉倒计时文案
         lureplant_wake = "长根: ",
         lureplant_meat_soon = "叶肉: ",
         lureplant_meat_est = "叶肉约: ",
-        templates = {
-            lureplant_progress = "眼球草: %s / %s",
-        },
     },
 
-    moonstorm_static = {
+    moonstorm_static = { -- 月亮风暴的能量时间文案
         energytime = "能量剩余: ",
-        templates = {
-            time_for_next_tool = "%s后需要另一个工具",
-            experiment_time = "%s后实验完成",
-        },
     },
 
-    naughtiness = {
+    naughtiness = { -- 淘气值界面使用的标题
         naughty = "淘气值: ",
     },
 
-    nightmare_timepiece = {
+    nightmare_timepiece = { -- 铥矿徽章提示使用的噩梦阶段名称
         nightmare_calm = "平息",
         nightmare_warn = "预警",
         nightmare_wild = "暴动",
         nightmare_dawn = "黎明",
-        templates = {
-            nightmare_timepiece = "%s: %s",
-        },
     },
 
-    oar = {
-        hints = {
-            force = "动力: ",
-        },
-    },
-
-    pearldecorationscore = {
-        templates = {
-            decor_score = "装饰度: %s",
-            decor_score_disabled = "装饰度: %s (未生效)",
-        },
-    },
-
-    perishable = {
-        hints = {
-            perish = "距离腐烂: ",
-            will_die = "剩余: ",
-            will_dry = "剩余: ",
-            perish_product = " ",
-            fresh = "达到最新鲜",
-        },
+    perishable = { -- 腐烂阶段、保鲜和返鲜提示使用的文案
         stale_in = "不新鲜于: ",
         spoiled_in = "距离变质: ",
         already_fresh = "最大的新鲜度",
         cheat_fresh = "保鲜返鲜",
-        templates = {
-            critterhunger = "饥饿剩余: %s 天",
-        },
     },
 
-    pickable = {
-        templates = {
-            pickable_cycles = "采摘次数: %s / %s",
-        },
-    },
-
-    pond_fish = {
-        hints = {
-            fishes = "鱼数量: ",
-            fish = "鱼: ",
-        },
-    },
-
-    power = {
-        templates = {
-            beerpowerpower = "不灵电力: < %s / %s >",
-            waterpowerpower = "不灵水量: < %s / %s >",
-            gaspowerpower = "不灵气体: < %s / %s >",
-        },
-    },
-
-    repairer = {
-        hints = {
-            repairer = "修理: ",
-        },
-    },
-
-    sanity = {
-        hints = {
-            sanity = "精神: ",
-            sanity_character = "精神:",
-            sanityaura = "精神: ",
-        },
-    },
-
-    seasons = {
-        hints = {
-            S2 = "现在是夏天",
-            S4 = "现在是秋天",
-            remaining_days = "剩余天数: ",
-            S3 = "现在是春天",
-            S1 = "现在是冬天",
-        },
-    },
-
-    shadow_battleaxe = {
+    shadow_battleaxe = { -- 暗影槌提示使用的击杀统计和吸血文案
         kills = "击败BOSS: %s / %s",
         life_stealing = "吸血: %.2f (%s%.2f)",
-        templates = {
-            shadow_battleaxe = "等级: %s / %s",
-        },
     },
 
-    slingshot_upgrades = {
-        templates = {
-            sammo_slow = "目标移速 %s%%, 持续 %s 秒",
-            sammo_honey = "目标移速 %s%%",
-            mpl_hit = "位面加深 %s/击，持续 %s 秒",
-            shf_hit = "群聚恐怖 %s/次，共 %s 次",
-            slingshot_range = "弹弓范围: +%s",
-            ammo_speed = "子弹速度: ×%s",
-            slingshot_speed = "%s%% 概率不消耗子弹",
-        },
-    },
-
-    special_item_notes = {
+    special_item_notes = { -- 特殊物品固定效果说明
         siv_mask = "储存: ",
         siv_light = "光耀: ",
         siv_health = "生命: ",
         lg_moon = "镶嵌: ",
     },
 
-    special_items = {
-        hints = {
-            other_tag = " ",
-        },
+    special_items = { -- 特殊物品的拾取效果和用途说明
         onpickup = " 采摘时",
         notes = {
             onemanband = "照顾农作物\n演奏可使猪人/兔人跟随",
@@ -486,57 +493,7 @@ return {
         book_hlt = "催熟 %s 株作物",
     },
 
-    special_weapon_notes = {
-        templates = {
-            spice_salt = "食物血量 +%s%%",
-            batbat = "攻击吸血 %s, 精神 %s",
-            ruins_bat = "暗影触手几率: %s%%",
-            ruinshat = "保护罩几率: %s%%",
-        },
-    },
-
-    stackable = {
-        hints = {
-            true_number = "实际数量: ",
-        },
-    },
-
-    stewer = {
-        hints = {
-            cookpot = "正在烹饪: ",
-            sec = "剩余时间(秒): ",
-        },
-    },
-
-    support_pillar = {
-        hints = {
-            durability = "耐久度: ",
-            reinforce = "加固: ",
-        },
-    },
-
-    temperature = {
-        hints = {
-            temperature = "温度: ",
-        },
-    },
-
-    thirst = {
-        hints = {
-            water = "水: ",
-            salt = "盐: ",
-            sip = "一口: ",
-            watergainspeed = "水分增加速度: ",
-            water_poisoned = "中毒了！",
-        },
-    },
-
-    timer = {
-        hints = {
-            cooldown = "冷却: ",
-            just_time = " ",
-            timer = "预计: ",
-        },
+    timer = { -- 计时器渲染使用的内部名称译名和倒计时连接词
         names = {
             ChildSpawner_RegenPeriod = "生物补充",
             showme_junkyard_restock = "栅栏/机械残骸刷新尝试",
@@ -673,87 +630,5 @@ return {
         },
         _in = " 大约 ",
         spawn_in = "刷新: ",
-    },
-
-    tool = {
-        hints = {
-            effectiveness = "效率: ",
-        },
-    },
-
-    tradable = {
-        hints = {
-            trade_gold = "价值金块: ",
-            trade_rock = "价值石头: ",
-        },
-    },
-
-    volcano = {
-        hints = {
-            trade_volcano = "火山献祭: ",
-            volcano_erupt = "距离喷发: ",
-            volcano_erupting = "火山喷发中",
-        },
-    },
-
-    waterproofer = {
-        hints = {
-            waterproof = "防水: ",
-        },
-    },
-
-    weapon = {
-        hints = {
-            dmg = "伤害: ",
-            range = "范围: ",
-            power = "造成伤害: ",
-            dmg_bonus = "伤害: ",
-            aoe = "群伤: ",
-            basedmg = "位面伤害: ",
-        },
-        templates = {
-            dmg_with_resist = "%s %s ( 对位面抵抗: %s )",
-        },
-    },
-
-    weighable = {
-        hints = {
-            weight = "重量:",
-        },
-    },
-
-    winter_tree = {
-        templates = {
-            winter_gift_ready = "可以打开礼物",
-            winter_gift_wait = "还差 %s 天可以打开礼物",
-        },
-    },
-
-    world_gauge = {
-        hints = {
-            precipitationrate = "世界雨: ",
-            wetness = "世界湿润: ",
-        },
-        templates = {
-            rain_start = "预计降雨: %s 后",
-            rain_start_unknown = "预计降雨: 暂无法预测",
-            rain_stop = "预计停雨: %s 后",
-            frog_moisture_enough = "青蛙雨: 水分条件满足",
-            frog_moisture_low = "青蛙雨: 水分不足",
-            frog_start = "青蛙雨预计开始于: %s 后",
-            frog_stop = "青蛙雨预计停止于: %s 后",
-        },
-    },
-
-    wx78_modules = {
-        templates = {
-            wx78_healthpertick = "生命恢复: +%s / %s 秒",
-            wx78_hot = "食物腐烂速度: +%s%%",
-            maxhealth = "最大生命值 +%s",
-            maxsanity = "最大精神值 +%s",
-            maxhunger = "最大饥饿值 +%s",
-            wx78_hot_cold = "食物腐烂速度: %s%%",
-            wx78_cold3 = "潮湿高于 %s%% 产生冰块",
-        },
     },
 }

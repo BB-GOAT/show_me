@@ -1,23 +1,22 @@
 local base_strings = Import(MODROOT .. "showme_chs.lua")
 -- 以简中登记显示标签与整句模板，服务端和客户端使用相同的键
 local hint_sources = {}
-for group, strings in pairs(base_strings) do
-    for key in pairs(strings.hints or {}) do
-        hint_sources[key] = { group = group, field = "hints" }
-    end
-    for key in pairs(strings.templates or {}) do
-        hint_sources[key] = { group = group, field = "templates" }
-    end
+for key in pairs(base_strings.hint) do
+    hint_sources[key] = "hint"
+end
+for key in pairs(base_strings.templates) do
+    assert(hint_sources[key] == nil, "语言包 hint 与 templates 的提示键重复: " .. key)
+    hint_sources[key] = "templates"
 end
 
 local hint_keys = {}
-for key, source in _G.orderedPairs(hint_sources) do
+for key, field in _G.orderedPairs(hint_sources) do
     local id = #hint_keys + 1
     hint_keys[id] = key
     MY_DATA[key] = {
         id = id,
         sym = "?" .. id .. ":",
-        template = source.field == "templates" or nil,
+        template = field == "templates" or nil,
     }
 end
 
@@ -64,8 +63,8 @@ local function SetupLanguage(lang_config)
     -- 旧容器联动示例使用 rawget 识别模组，共用当前语言表
     SHOWME_STRINGS = MY_STRINGS
 
-    for key, source in pairs(hint_sources) do
-        MY_DATA[key].desc = MY_STRINGS[source.group][source.field][key]
+    for key, field in pairs(hint_sources) do
+        MY_DATA[key].desc = MY_STRINGS[field][key]
     end
 
     loaded_lang = target

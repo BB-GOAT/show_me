@@ -224,16 +224,15 @@ MY_DATA.fueled_details.fn = function(arr)
     local seconds, percent, paused, structure, efficiency, wear_style, wear_days = unpack(arr.param)
     local has_time = seconds ~= ""
     local common = MY_STRINGS.common
-    local fuel = MY_STRINGS.fuel
     local time = has_time and DataTimerFn(seconds) or common.stopped
     local percent_text = " ( " .. percent .. "% )"
     local pause_text = paused == "1" and " (" .. common.paused .. ")" or ""
     local lines = {}
 
     if structure == "1" then
-        lines[#lines + 1] = fuel.hints.fuel .. time .. percent_text .. pause_text
+        lines[#lines + 1] = MY_STRINGS.hint.fuel .. time .. percent_text .. pause_text
         if efficiency ~= "" then
-            lines[#lines + 1] = string.format(fuel.templates.fuel_value, efficiency .. "x")
+            lines[#lines + 1] = string.format(MY_STRINGS.templates.fuel_value, efficiency .. "x")
         end
     end
     if wear_style ~= "" then
@@ -310,7 +309,7 @@ MY_DATA.armor.fn = MY_DATA.dmg.fn
 MY_DATA.effectiveness.fn = MY_DATA.dmg.fn
 
 MY_DATA.dmg_with_resist.fn = function(arr)
-    local result = string.format(arr.data.desc, MY_STRINGS.weapon.hints.dmg, arr.param[1], arr.param[2])
+    local result = string.format(arr.data.desc, MY_STRINGS.hint.dmg, arr.param[1], arr.param[2])
     return arr.param[3] and result .. " ↑ " .. DataTimerFn(arr.param[3]) or result
 end
 
@@ -342,7 +341,7 @@ MY_DATA.shadow_battleaxe.fn = function(arr)
         result = result .. " | " .. string.format(strings.kills, kills, next_kills)
     end
     if tonumber(lifesteal) > 0 then
-        result = string.format(strings.life_stealing, lifesteal, MY_STRINGS.sanity.hints.sanity, sanity_loss) .. "\n" .. result
+        result = string.format(strings.life_stealing, lifesteal, MY_STRINGS.hint.sanity, sanity_loss) .. "\n" .. result
     end
     return result
 end
@@ -402,7 +401,7 @@ end
 
 MY_DATA.children_named.fn = function(arr)
     local prefab, current, maximum = unpack(arr.param)
-    local name = prefab ~= "" and GetPrefabFancyName(prefab) or MY_STRINGS.childspawner.hints.children
+    local name = prefab ~= "" and GetPrefabFancyName(prefab) or MY_STRINGS.hint.children
     return string.format(arr.data.desc, name, current, maximum)
 end
 
@@ -453,7 +452,7 @@ MY_DATA.units_of.fn = function(arr)
     local unit = amount == "1" and units.units_1 or units.units_many
     return amount .. unit .. (name ~= "" and name or tag)
 end
---工具可用度：前缀用自身 desc（MY_STRINGS.finiteuses.hints.uses_of），后接 当前/总次数
+--工具可用度：前缀用自身 desc（MY_STRINGS.hint.uses_of），后接 当前/总次数
 MY_DATA.uses_of.fn = function(arr)
     return arr.data.desc .. arr.param[1] .. "/" .. arr.param[2]
 end

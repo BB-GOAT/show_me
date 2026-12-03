@@ -1,46 +1,303 @@
 return {
-    abigail_elixir = {
-        templates = {
-            ghost_regen_seconds = "Health regen: +%s / sec, Duration%s sec",
-            ghost_regen_days = "Health regen: +%s / sec, Duration%s days",
-            ghost_atkf = "Shield damage: %s",
-            ghost_atk = "Night damage for %s days",
-            ghost_shd = "Shield duration extended to 1 sec for %s days",
-            ghost_sd = "Speed +%s%% for %s days",
-        },
+    hint = { -- 提示标签，由加载器写入 MY_DATA 对应条目的 desc
+        -- 护甲与位面防御
+        armor = "Dmg Absor: ",
+        absorb = "Absorb: ",
+        armor_character = "Armor: ",
+        basearmor = "Planar Defense: ",
+        hardarmor = "Hard armor",
+
+        -- 增益
+        buff = "Buff",
+
+        -- 巢穴生物数量
+        children = "Creatures: ",
+
+        -- 战斗属性
+        resist = "Resistance: ",
+        dmg_character = "Damage: ",
+        strength = 'Strength: ',
+
+        -- 驯化与顺从度
+        obedience = "Obedience: ",
+        domest = "Tamed: ",
+
+        -- 食用效果
+        food = "Food: ",
+        food_temperature = "Food Temperature: ",
+        food_memory = "Memory",
+
+        -- 电力
+        electric = "Electricity: ",
+
+        -- 装备移速
+        speed = "Speed: ",
+
+        -- 农田养分、水分与作物压力
+        nutrient = "Nutrient: ",
+        moisture = "Moisture: ",
+        stress_tag = " ",
+
+        -- 工具使用次数
+        uses_of = "Uses: ",
+
+        -- 追随者与物品所有者
+        loyal = "Loyalty: ",
+        owner = "Owner: ",
+
+        -- 烹煮食材单位
+        units_of = "units of",
+
+        -- 容器保鲜
+        frigde = "frigde",
+
+        -- 好感度
+        friendlevels = "Friendship Level: ",
+
+        -- 燃料和装备剩余时间
+        fueled_details = "Durability: ",
+        fuel = "Fuel: ",
+
+        -- 生长阶段与时间
+        crop = "",
+        grow_in = "Grows in: ",
+        growable = " ",
+
+        -- 收获数量
+        harvest = "Harvest: ",
+
+        -- 生命与治疗量
+        hp = "HP:",
+
+        -- 饥饿值
+        hunger = "Hunger:",
+
+        -- 保暖与隔热
+        warm = "Insulation: ",
+        summer = "Summer: ",
+
+        -- 克劳斯赃物袋
+        klaus_sack_loot = "Notable loot:",
+
+        -- 船桨划桨力
+        force = "Force: ",
+
+        -- 腐烂、死亡与晾晒倒计时
+        perish = "Spoil in: ",
+        will_die = "Will die in: ",
+        will_dry = "Will die in: ",
+        perish_product = "",
+        fresh = "Fresh in",
+
+        -- 池塘鱼类
+        fishes = "Fishes: ",
+        fish = "Fish: ",
+
+        -- 修理量
+        repairer = "Repair: ",
+
+        -- 精神值和精神光环
+        sanity = "Sanity: ",
+        sanity_character = "Sanity:",
+        sanityaura = "Sanity Aura: ",
+
+        -- 季节与剩余天数
+        S2 = "It's Summer,",
+        S4 = "It's Autumn,",
+        remaining_days = "Remaining days: ",
+        S3 = "It's Spring,",
+        S1 = "It's Winter,",
+
+        -- 特殊物品说明
+        other_tag = " ",
+
+        -- 堆叠数量
+        true_number = "True number: ",
+
+        -- 烹饪锅产物与时间
+        cookpot = "Cooking: ",
+        sec = "Seconds: ",
+
+        -- 护甲与支柱的耐久度及支柱加固
+        durability = 'Durability: ',
+        reinforce = "Reinforcement: ",
+
+        -- 温度
+        temperature = "t: ",
+
+        -- 口渴值与饮品
+        water = "Water: ",
+        salt = "Salt: ",
+        sip = "A Sip: ",
+        watergainspeed = "Water gain speed: ",
+        water_poisoned = "Is poisoned!",
+
+        -- 计时器和冷却时间
+        cooldown = "Cooldown: ",
+        just_time = "",
+        timer = "Timer: ",
+
+        -- 工具效率
+        effectiveness = "Effectiveness: ",
+
+        -- 交易获得的物品
+        trade_gold = 'Gold tribute: ',
+        trade_rock = 'Rock tribute: ',
+
+        -- 火山祭品与喷发
+        trade_volcano = 'Volcano tribute: ',
+        volcano_erupt = 'Eruption in: ',
+        volcano_erupting = 'Volcano erupting',
+
+        -- 防水系数
+        waterproof = "Waterproof: ",
+
+        -- 武器伤害、射程与特殊属性
+        dmg = "Damage: ",
+        range = "Range: ",
+        power = "Power: ",
+        dmg_bonus = "Damage bonus: ",
+        aoe = "AoE: ",
+        basedmg = "Planar Damage: ",
+
+        -- 重量
+        weight = "Weight:",
+
+        -- 世界降雨量与潮湿度
+        precipitationrate = "Global Rain: ",
+        wetness = "Global Wetness: ",
     },
 
-    armor = {
-        hints = {
-            armor = "Dmg Absor: ",
-            absorb = "Absorb: ",
-            armor_character = "Armor: ",
-            basearmor = "Planar Defense: ",
-            hardarmor = "Hard armor",
-        },
+    templates = { -- 整句提示，客户端按提示键取模板并填入参数
+        -- abigail_elixir.lua
+        ghost_regen_seconds = "Health regen: +%s / sec, Duration%s sec",
+        ghost_regen_days = "Health regen: +%s / sec, Duration%s days",
+        ghost_atkf = "Shield damage: %s",
+        ghost_atk = "Night damage for %s days",
+        ghost_shd = "Shield duration extended to 1 sec for %s days",
+        ghost_sd = "Speed +%s%% for %s days",
+
+        -- battlesong_notes.lua
+        bs_dy = "Weapon durability slowdown %s%%",
+        bs_hp = "Health regen on attack +%s/hit (Wigfrid %s)",
+        bs_san = "Sanity regen on attack +%s/hit",
+        bs_desan = "Negative sanity effects -%s%%",
+        bs_fire = "Fire damage reduction -%s%%",
+        bs_it = "Taunts enemies in range",
+        bs_ip = "Enemies in range panic %s sec",
+        bs_shadow = "Damage to lunar creatures +%s%%",
+        bs_shadow2 = "Damage taken from shadow creatures %s%%",
+        bs_lunar = "Damage to shadow creatures +%s%%",
+        bs_lunar2 = "Damage taken from lunar creatures %s%%",
+
+        -- childspawner.lua
+        children_named = "%s: %s / %s",
+
+        -- combat.lua
+        dmgresist = "Has planar resistance",
+
+        -- charged_days.lua
+        charged_days = "Remaining: %s days",
+
+        -- hungerslow.lua 和 wx78_modules.lua
+        hungerslow = "Hunger slowdown: %s%%",
+
+        -- compostingbin.lua
+        compost_capacity = "Capacity: %s / %s",
+
+        -- dryingrack.lua
+        dryingrack_item = "%s Remaining: %s days",
+
+        -- fertilizer.lua
+        fertilizer_nutrients = "Fertilizer: %s / %s / %s",
+        fertilizer_nutrients_detailed = "Growth stimulant: %s / Compost: %s / Manure: %s",
+
+        -- fuel.lua 和燃料效率渲染
+        fuel_value = "Fuel value: %s",
+
+        -- halloween_potion.lua
+        hpotion_bravery = "Resist bat spawn from chopping and opening chests for %s days",
+
+        -- king_cane.lua
+        king_cane_corruption = "Corruption: %s/%s",
+        king_cane_decay = "Corruption decay: %s ( %s )",
+        king_cane_gem = "Gem: %s",
+        king_cane_no_gem = "Gem: None",
+
+        -- minionspawner.lua
+        lureplant_progress = "Eyeplants: %s / %s",
+
+        -- moonstorm_static.lua
+        time_for_next_tool = "Another tool needed in %s",
+        experiment_time = "Experiment completes in %s",
+
+        -- nightmare_timepiece.lua
+        nightmare_timepiece = "%s: %s",
+
+        -- pearldecorationscore.lua
+        decor_score = "Decor Score: %s",
+        decor_score_disabled = "Decor Score: %s (Disabled)",
+
+        -- perishable.lua
+        critterhunger = "Hunger left: %s days",
+
+        -- pickable.lua 和 hackable.lua
+        pickable_cycles = "Pick count: %s / %s",
+
+        -- beerpower.lua、waterpower.lua 和 gaspower.lua
+        beerpowerpower = "Bulb power: < %s / %s >",
+        waterpowerpower = "Water power: < %s / %s >",
+        gaspowerpower = "Gas power: < %s / %s >",
+
+        -- shadow_battleaxe.lua
+        shadow_battleaxe = "Level: %s / %s",
+
+        -- slingshot_upgrades.lua
+        sammo_slow = "Target speed %s%%, lasts %s sec",
+        sammo_honey = "Target speed %s%%",
+        mpl_hit = "Planar deepen %s/hit, lasts %s sec",
+        shf_hit = "Cluster terror %s/use, total %s uses",
+        slingshot_range = "Slingshot range: +%s",
+        ammo_speed = "Bullet speed: ×%s",
+        slingshot_speed = "%s%% chance to not consume ammo",
+
+        -- special_weapon_notes.lua
+        spice_salt = "Food health +%s%%",
+        batbat = "Lifesteal %s, sanity %s",
+        ruins_bat = "Shadow tentacle chance: %s%%",
+        ruinshat = "Shield chance: %s%%",
+
+        -- weapon.lua
+        dmg_with_resist = "%s %s ( Planar resistance: %s )",
+
+        -- winter_tree.lua
+        winter_gift_ready = "Gift can be opened",
+        winter_gift_wait = "Gift can be opened in %s more days",
+
+        -- world_gauge.lua
+        rain_start = "Rain expected in: %s",
+        rain_start_unknown = "Rain forecast: currently unavailable",
+        rain_stop = "Rain ends in: %s",
+        frog_moisture_enough = "Frog rain: sufficient moisture",
+        frog_moisture_low = "Frog rain: insufficient moisture",
+        frog_start = "Frog rain starts in: %s",
+        frog_stop = "Frog rain stops in: %s",
+
+        -- wx78_modules.lua
+        wx78_healthpertick = "Health regen: +%s / %s sec",
+        wx78_hot = "Food spoilage rate: +%s%%",
+        maxhealth = "Max health +%s",
+        maxsanity = "Max sanity +%s",
+        maxhunger = "Max hunger +%s",
+        wx78_hot_cold = "Food spoilage rate: %s%%",
+        wx78_cold3 = "When wetness above %s%%, produce ice",
+    },
+
+    armor = { -- 位面防御提示使用的数值单位
         point = " points",
     },
 
-    battlesong_notes = {
-        templates = {
-            bs_dy = "Weapon durability slowdown %s%%",
-            bs_hp = "Health regen on attack +%s/hit (Wigfrid %s)",
-            bs_san = "Sanity regen on attack +%s/hit",
-            bs_desan = "Negative sanity effects -%s%%",
-            bs_fire = "Fire damage reduction -%s%%",
-            bs_it = "Taunts enemies in range",
-            bs_ip = "Enemies in range panic %s sec",
-            bs_shadow = "Damage to lunar creatures +%s%%",
-            bs_shadow2 = "Damage taken from shadow creatures %s%%",
-            bs_lunar = "Damage to shadow creatures +%s%%",
-            bs_lunar2 = "Damage taken from lunar creatures %s%%",
-        },
-    },
-
-    buffs = {
-        hints = {
-            buff = "Buff",
-        },
+    buffs = { -- 食物与香料增益提示使用的名称
         names = {
             xiaolv = "Efficiency",
             fangyu = "Absorb",
@@ -52,96 +309,29 @@ return {
         },
     },
 
-    childspawner = {
-        hints = {
-            children = "Creatures: ",
-        },
-        templates = {
-            children_named = "%s: %s / %s",
-        },
-    },
-
-    combat = {
-        hints = {
-            resist = "Resistance: ",
-            dmg_character = "Damage: ",
-            strength = 'Strength: ',
-        },
+    combat = { -- 攻击力提示使用的对玩家伤害前缀
         pvp = "pvp: ",
-        templates = {
-            dmgresist = "Has planar resistance",
-        },
     },
 
-    charged_days = {
-        templates = {
-            charged_days = "Remaining: %s days",
-        },
-    },
-
-    common = {
+    common = { -- 计时、物品归属等提示共用的单位、状态和连接词
         of = " of ",
         days = " days",
         paused = "Paused",
         stopped = 'Stopped',
         _in = ' in ',
         chixu = " Duration",
-        templates = {
-            hungerslow = "Hunger slowdown: %s%%",
-        },
     },
 
-    compostingbin = {
-        templates = {
-            compost_capacity = "Capacity: %s / %s",
-        },
-    },
-
-    dryingrack = {
-        templates = {
-            dryingrack_item = "%s Remaining: %s days",
-        },
-    },
-
-    crop = {
+    crop = { -- 作物转化的状态词
         seednum = "Converting: ",
         fruitnum = "Converted: ",
     },
 
-    domesticatable = {
-        hints = {
-            obedience = "Obedience: ",
-            domest = "Tamed: ",
-        },
-    },
-
-    edible = {
-        hints = {
-            food = "Food: ",
-            food_temperature = "Food Temperature: ",
-            food_memory = "Memory",
-        },
+    edible = { -- 食物温度提示使用的标签
         temperature = "Temperature",
     },
 
-    electric = {
-        hints = {
-            electric = "Electricity: ",
-        },
-    },
-
-    equippable = {
-        hints = {
-            speed = "Speed: ",
-        },
-    },
-
-    farmplantstress = {
-        hints = {
-            nutrient = "Nutrient: ",
-            moisture = "Moisture: ",
-            stress_tag = " ",
-        },
+    farmplantstress = { -- 农田养分格式和作物压力名称
         pressure = 'Pressure( %s )',
         categories = {
             nutrients = "Lack of nutrients",
@@ -156,31 +346,11 @@ return {
         nutrients_format = "%d Water, %d GrowthFormula, %d Compost, %d Manure",
     },
 
-    fertilizer = {
-        templates = {
-            fertilizer_nutrients = "Fertilizer: %s / %s / %s",
-            fertilizer_nutrients_detailed = "Growth stimulant: %s / Compost: %s / Manure: %s",
-        },
-    },
-
-    finiteuses = {
-        hints = {
-            uses_of = "Uses: ",
-        },
-    },
-
-    follower = {
-        hints = {
-            loyal = "Loyalty: ",
-            owner = "Owner: ",
-        },
+    follower = { -- 追随者永久跟随时使用的文案
         loyal_forever = "forever",
     },
 
-    food_units = {
-        hints = {
-            units_of = "units of",
-        },
+    food_units = { -- 食材单位渲染使用的数量后缀、标签译名和潮湿度文案
         units_1 = " unit of ",
         units_many = " units of ",
         tags = {
@@ -198,10 +368,7 @@ return {
         moisture = "Moisture left: ",
     },
 
-    fridge = {
-        hints = {
-            frigde = "frigde",
-        },
+    fridge = { -- 保鲜提示使用的倍率与状态文案
         norot = "Permanent freshness",
         hot = "Spoil speed +",
         weak = "Spoil speed +",
@@ -209,28 +376,7 @@ return {
         refresh = "Refresh speed +",
     },
 
-    friendlevels = {
-        hints = {
-            friendlevels = "Friendship Level: ",
-        },
-    },
-
-    fuel = {
-        hints = {
-            fueled_details = "Durability: ",
-            fuel = "Fuel: ",
-        },
-        templates = {
-            fuel_value = "Fuel value: %s",
-        },
-    },
-
-    growable = {
-        hints = {
-            crop = "",
-            grow_in = "Grows in: ",
-            growable = " ",
-        },
+    growable = { -- 生长提示使用的阶段名称和倒计时文字
         jieduan = "Stage",
         stages = {
             --all trees:
@@ -257,193 +403,54 @@ return {
         grow_time = "@Growth time: ",
     },
 
-    halloween_potion = {
-        templates = {
-            hpotion_bravery = "Resist bat spawn from chopping and opening chests for %s days",
-        },
-    },
-
-    harvestable = {
-        hints = {
-            harvest = "Harvest: ",
-        },
-    },
-
-    health = {
-        hints = {
-            hp = "HP:",
-        },
-    },
-
-    hunger = {
-        hints = {
-            hunger = "Hunger:",
-        },
-    },
-
-    insulator = {
-        hints = {
-            warm = "Insulation: ",
-            summer = "Summer: ",
-        },
-    },
-
-    king_cane = {
+    king_cane = { -- 国王魔杖宝石提示使用的效果说明
         gem_effects = {
             redgem = "Fire attack", bluegem = "Freeze attack", purplegem = "Teleport target",
             orangegem = "Blink", yellowgem = "Summon dwarf star", greengem = "Deconstruct target",
         },
-        templates = {
-            king_cane_corruption = "Corruption: %s/%s",
-            king_cane_decay = "Corruption decay: %s ( %s )",
-            king_cane_gem = "Gem: %s",
-            king_cane_no_gem = "Gem: None",
-        },
     },
 
-    klaus_sack = {
-        hints = {
-            klaus_sack_loot = "Notable loot:",
-        },
-    },
-
-    minionspawner = {
+    minionspawner = { -- 食人花长根和叶肉倒计时文案
         lureplant_wake = "Wake in: ",
         lureplant_meat_soon = "plantmeat: ",
         lureplant_meat_est = "plantmeat in: ",
-        templates = {
-            lureplant_progress = "Eyeplants: %s / %s",
-        },
     },
 
-    moonstorm_static = {
+    moonstorm_static = { -- 月亮风暴的能量时间文案
         energytime = "Energy left: ",
-        templates = {
-            time_for_next_tool = "Another tool needed in %s",
-            experiment_time = "Experiment completes in %s",
-        },
     },
 
-    naughtiness = {
+    naughtiness = { -- 淘气值界面使用的标题
         naughty = "Naughty: ",
     },
 
-    nightmare_timepiece = {
+    nightmare_timepiece = { -- 铥矿徽章提示使用的噩梦阶段名称
         nightmare_calm = "Calm",
         nightmare_warn = "Warn",
         nightmare_wild = "Wild",
         nightmare_dawn = "Dawn",
-        templates = {
-            nightmare_timepiece = "%s: %s",
-        },
     },
 
-    oar = {
-        hints = {
-            force = "Force: ",
-        },
-    },
-
-    pearldecorationscore = {
-        templates = {
-            decor_score = "Decor Score: %s",
-            decor_score_disabled = "Decor Score: %s (Disabled)",
-        },
-    },
-
-    perishable = {
-        hints = {
-            perish = "Spoil in: ",
-            will_die = "Will die in: ",
-            will_dry = "Will die in: ",
-            perish_product = "",
-            fresh = "Fresh in",
-        },
+    perishable = { -- 腐烂阶段、保鲜和返鲜提示使用的文案
         stale_in = "Stale in: ",
         spoiled_in = "Spoiled in: ",
         already_fresh = "Maximum freshness",
         cheat_fresh = "Cheat mod detected",
-        templates = {
-            critterhunger = "Hunger left: %s days",
-        },
     },
 
-    pickable = {
-        templates = {
-            pickable_cycles = "Pick count: %s / %s",
-        },
-    },
-
-    pond_fish = {
-        hints = {
-            fishes = "Fishes: ",
-            fish = "Fish: ",
-        },
-    },
-
-    power = {
-        templates = {
-            beerpowerpower = "Bulb power: < %s / %s >",
-            waterpowerpower = "Water power: < %s / %s >",
-            gaspowerpower = "Gas power: < %s / %s >",
-        },
-    },
-
-    repairer = {
-        hints = {
-            repairer = "Repair: ",
-        },
-    },
-
-    sanity = {
-        hints = {
-            sanity = "Sanity: ",
-            sanity_character = "Sanity:",
-            sanityaura = "Sanity Aura: ",
-        },
-    },
-
-    seasons = {
-        hints = {
-            S2 = "It's Summer,",
-            S4 = "It's Autumn,",
-            remaining_days = "Remaining days: ",
-            S3 = "It's Spring,",
-            S1 = "It's Winter,",
-        },
-    },
-
-    shadow_battleaxe = {
+    shadow_battleaxe = { -- 暗影槌提示使用的击杀统计和吸血文案
         kills = "KillsBOSS: %s / %s",
         life_stealing = "Life Stealing: %.2f (%s%.2f)",
-        templates = {
-            shadow_battleaxe = "Level: %s / %s",
-        },
     },
 
-    slingshot_upgrades = {
-        templates = {
-            sammo_slow = "Target speed %s%%, lasts %s sec",
-            sammo_honey = "Target speed %s%%",
-            mpl_hit = "Planar deepen %s/hit, lasts %s sec",
-            shf_hit = "Cluster terror %s/use, total %s uses",
-            slingshot_range = "Slingshot range: +%s",
-            ammo_speed = "Bullet speed: ×%s",
-            slingshot_speed = "%s%% chance to not consume ammo",
-        },
-    },
-
-    special_item_notes = {
+    special_item_notes = { -- 特殊物品固定效果说明
         siv_mask = "Store: ",
         siv_light = "Radiance: ",
         siv_health = "Health: ",
         lg_moon = "Inlay: ",
     },
 
-    special_items = {
-        hints = {
-            other_tag = " ",
-        },
+    special_items = { -- 特殊物品的拾取效果和用途说明
         onpickup = " on pick up",
         notes = {
             onemanband = "Tends crops\nPlaying makes pigmen/bunnymen follow",
@@ -487,57 +494,7 @@ return {
         book_hlt = "Ripens %s crops",
     },
 
-    special_weapon_notes = {
-        templates = {
-            spice_salt = "Food health +%s%%",
-            batbat = "Lifesteal %s, sanity %s",
-            ruins_bat = "Shadow tentacle chance: %s%%",
-            ruinshat = "Shield chance: %s%%",
-        },
-    },
-
-    stackable = {
-        hints = {
-            true_number = "True number: ",
-        },
-    },
-
-    stewer = {
-        hints = {
-            cookpot = "Cooking: ",
-            sec = "Seconds: ",
-        },
-    },
-
-    support_pillar = {
-        hints = {
-            durability = 'Durability: ',
-            reinforce = "Reinforcement: ",
-        },
-    },
-
-    temperature = {
-        hints = {
-            temperature = "t: ",
-        },
-    },
-
-    thirst = {
-        hints = {
-            water = "Water: ",
-            salt = "Salt: ",
-            sip = "A Sip: ",
-            watergainspeed = "Water gain speed: ",
-            water_poisoned = "Is poisoned!",
-        },
-    },
-
-    timer = {
-        hints = {
-            cooldown = "Cooldown: ",
-            just_time = "",
-            timer = "Timer: ",
-        },
+    timer = { -- 计时器渲染使用的内部名称译名和倒计时连接词
         names = {
             ChildSpawner_RegenPeriod = "Creature replenishment",
             showme_junkyard_restock = "Fence/machinery restock attempt",
@@ -675,87 +632,5 @@ return {
         },
         _in = " approx. ",
         spawn_in = "Spawn in: ",
-    },
-
-    tool = {
-        hints = {
-            effectiveness = "Effectiveness: ",
-        },
-    },
-
-    tradable = {
-        hints = {
-            trade_gold = 'Gold tribute: ',
-            trade_rock = 'Rock tribute: ',
-        },
-    },
-
-    volcano = {
-        hints = {
-            trade_volcano = 'Volcano tribute: ',
-            volcano_erupt = 'Eruption in: ',
-            volcano_erupting = 'Volcano erupting',
-        },
-    },
-
-    waterproofer = {
-        hints = {
-            waterproof = "Waterproof: ",
-        },
-    },
-
-    weapon = {
-        hints = {
-            dmg = "Damage: ",
-            range = "Range: ",
-            power = "Power: ",
-            dmg_bonus = "Damage bonus: ",
-            aoe = "AoE: ",
-            basedmg = "Planar Damage: ",
-        },
-        templates = {
-            dmg_with_resist = "%s %s ( Planar resistance: %s )",
-        },
-    },
-
-    weighable = {
-        hints = {
-            weight = "Weight:",
-        },
-    },
-
-    winter_tree = {
-        templates = {
-            winter_gift_ready = "Gift can be opened",
-            winter_gift_wait = "Gift can be opened in %s more days",
-        },
-    },
-
-    world_gauge = {
-        hints = {
-            precipitationrate = "Global Rain: ",
-            wetness = "Global Wetness: ",
-        },
-        templates = {
-            rain_start = "Rain expected in: %s",
-            rain_start_unknown = "Rain forecast: currently unavailable",
-            rain_stop = "Rain ends in: %s",
-            frog_moisture_enough = "Frog rain: sufficient moisture",
-            frog_moisture_low = "Frog rain: insufficient moisture",
-            frog_start = "Frog rain starts in: %s",
-            frog_stop = "Frog rain stops in: %s",
-        },
-    },
-
-    wx78_modules = {
-        templates = {
-            wx78_healthpertick = "Health regen: +%s / %s sec",
-            wx78_hot = "Food spoilage rate: +%s%%",
-            maxhealth = "Max health +%s",
-            maxsanity = "Max sanity +%s",
-            maxhunger = "Max hunger +%s",
-            wx78_hot_cold = "Food spoilage rate: %s%%",
-            wx78_cold3 = "When wetness above %s%%, produce ice",
-        },
     },
 }
