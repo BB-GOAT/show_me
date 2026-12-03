@@ -5,7 +5,6 @@ return {
         absorb = "Absorb: ",
         armor_character = "Armor: ",
         basearmor = "Planar Defense: ",
-        hardarmor = "Hard armor",
 
         -- 增益
         buff = "Buff",

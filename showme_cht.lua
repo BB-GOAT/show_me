@@ -5,7 +5,6 @@ return {
         absorb = "傷害吸收: ",
         armor_character = "防禦: ",
         basearmor = "位面防禦: ",
-        hardarmor = "防擊飛",
 
         -- 增益
         buff = "增益",
