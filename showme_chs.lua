@@ -76,7 +76,7 @@ return {
         warm = "保暖: ",
         summer = "隔热: ",
 
-        -- 克劳斯赃物袋
+        -- 赃物袋
         klaus_sack_loot = "重要战利品:",
 
         -- 船桨划桨力
@@ -382,7 +382,7 @@ return {
             short = "小", normal = "中", tall = "大", old = "枯萎",
             --蜘蛛巢:
             small = "小", med = "中", large = "满阶", queen = "分离",
-            --石果:
+            --石果灌木丛
             stage_1 = "没果子", stage_2 = "再等等", stage_3 = "成熟", stage_4 = "裂开",
             --杂项植物:
             --small --duplicate
@@ -393,7 +393,7 @@ return {
             --小高脚鸟
             --small --duplicate
             --tall  --duplicate
-            --小牛:
+            --小皮弗娄牛
             baby = "幼牛", toddler = "小牛", teen = "青年", grown = "成年",
             --神话
             blooming = "开花", fruitful = "硕果累累",
@@ -475,7 +475,7 @@ return {
             --万圣节
             halloweenpotion_health = "每2秒恢复1点生命, 持续 60 秒",
             halloweenpotion_sanity = "每2秒恢复1点精神, 持续 60 秒",
-            --大力士
+            --沃尔夫冈
             wolfgang_whistle = "范围: 6 地皮\n随从获得9.5秒双倍伤害\n玩家获得 5 精神增益",
             --弹珠
             slingshotammo_freeze = "冻结目标",
@@ -498,121 +498,121 @@ return {
             ChildSpawner_RegenPeriod = "生物补充",
             showme_junkyard_restock = "栅栏/机械残骸刷新尝试",
             showme_itemmimic_reveal = "拟态显形",
-            --蚁狮Antlion
+            -- 蚁狮 antlion
             wall_cd = "沙墙冷却", rage = '距离发怒', nextrepair = '进行恢复', eat_cd = "修复",
-            --乌贼squid
-            ink_cooldown = "喷墨冷却", gobble_cooldown = "吞食", --还有：大白鲨
-            --中庭for atrium_gate
+            -- 鱿鱼 squid
+            ink_cooldown = "喷墨冷却", gobble_cooldown = "吞食", -- gobble_cooldown 也用于岩石大白鲨 shark
+            -- 远古大门 atrium_gate
             destabilizing = "生物重生", destabilizedelay = "大门破坏", cooldown = "召唤冷却",
-            --蜂后蜂巢beequeenhive
+            -- 小块蜂蜜、有些巨大蜂窝、巨大蜂窝 beequeenhive.lua
             hivegrowth1 = "第1阶段", hivegrowth2 = "第2阶段", hivegrowth = "第3阶段", shorthivegrowth = "蜂巢恢复", hiveregen = "蜂蜜再生", firsthivegrowth = "首次增长",
-            --蜂后beequeen
+            -- 蜂王 beequeen
             spawnguards_cd = "召唤蜜蜂", focustarget_cd = "号令冲撞",
             --帝王蟹crabking
             spell_cooldown = "咒语冷却", claw_regen_delay1 = "爪子 1", claw_regen_delay2 = "爪子 2", claw_regen_delay3 = "爪子 3", claw_regen_delay4 = "爪子 4", claw_regen_delay5 = "爪子 5", claw_regen_delay6 = "爪子 6", claw_regen_delay7 = "爪子 7", claw_regen_delay8 = "爪子 8", claw_regen_delay9 = "爪子 9", claw_regen_delay10 = "爪子 10", claw_regen_delay11 = "爪子 11", claw_regen_delay12 = "爪子 12", claw_regen_delay13 = "爪子 13", claw_regen_delay14 = "爪子 14", regen_crabking = "恢复", casting_timer = "施法预计", gem_shine = "映射宝石", clawsummon_cooldown = "爪召唤冷却", claw_regen_timer = "唤爪", seastacksummon_cooldown = "沸腾海域", fix_timer = "修复中", heal_cooldown = "修复冷却",
             --树木, 幽灵ghostly_elixirs.lua
             decay = "消失",
-            --草蜥蜴grassgekko
+            -- 草壁虎 grassgekko
             morphing = "生成", growTail = "长草",
-            --飞荧光果lightflier_flower.lua, flower_cave.lua
+            -- 荧光花 lightflier_flower.lua、flower_cave.lua
             recharge = "蓄能", turnoff = "释放能量", Pickable_RegenTime = "再生",
-            --鱼人王mermking.lua
+            -- 鱼人之王 mermking.lua
             hungrytalk_increase_cooldown = "饥饿的对话增加",  hungrytalk_cooldown = "饥饿的谈话",
-            --裸鼹鼠蝙蝠molebat.lua
+            -- 裸鼹蝠 molebat.lua
             resetnap = "睡觉", cleannest_timer = "打扫蝠窝", resetallysummon = "召唤同伴", rememberinitiallocation = "标记位置",
-            --海象营地的计时器名称：Timer names for warlus_camp:
+            -- 海象营地 walrus_camp
             walrus = "海象刷新", little_walrus = "小海象刷新", icehound = "冰狗刷新",
-            --寄居蟹hermitcrab.lua:
+            -- 寄居蟹隐士 hermitcrab.lua
             bottledelay = "扔瓶子", fishingtime = "钓鱼",
             --hermit_grannied plus GUID -- 该词条会动态添加GUID，无法翻译
-            --老麦影分身
+            -- 暗影傀儡 shadowwaxwell.lua
             obliviate = "契约", --会在该时间后消失，定义为契约会更好
-            --旺达, oceanwhirlportal
+            -- 时间裂缝 pocketwatch_portal.lua、漩涡传送门 oceanwhirlportal.lua
             closeportal = "传送关闭", closewhirlportal = "传送关闭",
             --邪天翁malbatross.lua:
             sleeping_relocate = "迁移", divetask = "潜水", disengage = "脱离", satiated = "抓鱼", splashdelay = "扑通",
-            --蛤蟆toadstool.lua:
+            -- 毒菌蟾蜍与悲惨的毒菌蟾蜍 toadstool.lua
             sporebomb_cd = "孢子云", mushroombomb_cd = "蘑菇炸弹", mushroomsprout_cd = "蘑菇树", pound_cd = "蛤蟆蹲", channeltick = "施法等待", channel = "施法",
-            --蘑菇toadstool_cap.lua
+            -- 毒菌蟾蜍的菌盖 toadstool_cap.lua
             darktimer = "中毒", respawndark = "毒菇重生", respawn = "重生",
             --海草waterplant.lua:
             resetcloud = "喷洒花粉", equipweapon = "装备武器",
-            --waveyjones.lua:
+            -- 波浪·琼斯 waveyjones.lua
             laughter = "笑声", reactiondelay = "反应延迟", respawndelay = "重生等待", trappedtimer = "禁锢",
-            --熊灌bearger
+            -- 熊獾 bearger
             GroundPound = "熊抱", Yawn = "给爷睡",
             --克劳斯klaus
             chomp_cd = "撕咬", command_cd = "号令冰火",
-            --大白鲨Shark, Shark Boi
+            -- 岩石大白鲨 shark、大霜鲨 sharkboi
             getdistance = "获取距离", minleaptime = "飞跃", calmtime = "冷静", targetboatdelay = "目标", standing_dive_cd = "跃起潜水", torpedo_cd = "旋转鱼蕾",
-            --远古箱子sacred_chest.lua
+            -- 远古宝箱 sacred_chest.lua
             localoffering = "合成中", localoffering_pst = "提供（pst）",
-            --复活的骷髅stalker.lua
+            -- 复活的骨架、远古织影者 stalker.lua
             snare_cd = "画地为牢", spikes_cd = "万箭穿心", channelers_cd = "不动如山", minions_cd = "五谷丰登", mindcontrol_cd = "诛邪！",
             --无眼鹿deer.lua
             growantler = "鹿角生长", deercast_cd = "施法冷却",
             --沙拉蝾螈fruit_dragon.lua
             fire_cd = "冒火冷却", panicing = "败走",
-            --月台moonbase.lua
+            -- 月亮石 moonbase.lua
             moonchargepre = "感应启动中", mooncharge = "完成转化", mooncharge2 = "打通通道", mooncharge3 = "吸取月能", fullmoonstartdelay = "启动等待",
-            --龙蝇dragon fly
+            -- 龙蝇 dragonfly
             regen_dragonfly = "再生", groundpound_cd = "怒火",
             --天体英雄
             hitsound_cd = "翻滚", roll_cooldown = "震地", summon_cooldown = "精神虚影", summon_cd = "精神虚影", spin_cd = "旋转攻击", spike_cd = "玻璃尖刺", traps_cd = "启迪陷阱", finish_pulse = "完成脉冲", trap_lifetime = "陷阱持续", pulse = "脉冲", runaway_blocker = "逃离",
-            --远古守护
+            -- 远古守护者 minotaur
             forceleapattack = "跃击", forcebelch = "吐墨", rammed = "撞击", endstun = "结束眩晕", leapattack_cooldown = "弹跳攻击",
             --其他Others:
-            repair = "修理", --尘蛾巢穴dustmothden
-            dontfacetime = "不正视", --人鱼merm.lua
+            repair = "修理", -- 整洁洞穴(尘蛾巢穴) dustmothden
+            dontfacetime = "不正视", -- 鱼人 merm.lua
             growth = "生长", --盐堆saltstack.lua
-            lordfruitfly_spawntime = "果蝇", -- farmin_manager.lua
+            lordfruitfly_spawntime = "果蝇", -- 果蝇王 farming_manager.lua
             facetime = "正视", --mermbrain.lua
-            regenover = "恢复", --药膏、肥包tillweedsalve.lua, compostwrap.lua, forgetmelots.lua, healthregenbuff.lua
+            regenover = "恢复", -- 犁地草膏、肥料包、必忘我及恢复增益 healthregenbuff.lua
             make_debris = "产生杂物", --杂草抵御weed_defs.lua
             spread = "蔓延", --杂草植物weed_plants.lua
-            expire = "持续", --天体探测仪archive_resonator.lua
+            expire = "持续", -- 星象探测仪 archive_resonator.lua
             drilling = "松土", --耕地机farm_plow.lua
             composting = "生成肥料", --堆肥桶compostingbin.lua
-            HatchTimer = "孵化", --鹿鸭蛋mooseegg.lua
+            HatchTimer = "孵化", -- 麋鹿鹅蛋 mooseegg.lua
             lifespan = "剩余", --海鱼oceanfish.lua
             offeringcooldown = "采摘冷却", --火鸡perd.lua
-            rock_ice_change = "冰变化", updatestage = "冰变化", --冰山rock_ice.lua
+            rock_ice_change = "冰变化", updatestage = "冰变化", -- 迷你冰川 rock_ice.lua
             lifetime = "生存", --schoolherd.lua
             disperse = "退散", --睡眠云、孢子云sleepcloud.lua, sporecloud.lua, waterplant_pollen.lua, chum_aoe.lua
-            extinguish = "距离消失", --唤星stafflight.lua
+            extinguish = "距离消失", -- 矮星 stafflight.lua
             transform_cd = "变大冷却", --伯尼bernie_active.lua, bernie_big.lua, bernie_inactive.lua
             taunt_cd = "呵~弱者", --伯尼嘲讽bernie
             buffover = "Buff", --食物BUFF（例如冬季盛宴）foodbuffs.lua, wintersfeastbuff.lua, halloweenpotion_buffs.lua
             resettoss = "跳跃冷却", --一角鲸gnarwail.lua
             revive = "再生", --犬堆hound_corpse.lua
-            toot = "释放", --天体裂隙moon_fissure.lua
+            toot = "释放", -- 天体裂缝 moon_fissure.lua
             training = "训练", --gym.lua (component)
             salt = "舔盐", --saltlicker.lua (component)
             foodspoil = "距离死亡", --陷阱trap.lua (component)
-            --巨鹿deerclops
+            -- 独眼巨鹿 deerclops
             laserbeam_cd = "激光", auratime = "绝对零度", uppercuttime = "蓄力爪", Freeze = "千里冰封",
-            --鹿鸭moose
+            -- 麋鹿鹅 moose
             DisarmCooldown = "震吼", SuperHop = "跳跃", WantsToLayEgg = "下蛋", TornadoAttack = "召唤旋风",
             explode = "爆炸", --孢子炸弹sporebomb.lua
-            selfdestruct = "自爆", --熔岩虫stalker_minions.lua, lavae.lua
+            selfdestruct = "自爆", -- 编织暗影 stalker_minions.lua、岩浆虫 lavae.lua
             self_combustion = "持续", --漂浮灯笼miniboatlantern.lua
             despawn_timer = "契约", --召唤猪猪pigelitefighter.lua
             rotting = "枯萎", --农作物plant_normal.lua
             grow = "种苗", --树、石果planted_tree.lua, rock_avocado_fruit.lua
             remove = "消除", --fishschoolspawnblocker.lua
-            Spawner_SpawnDelay = "生成", --pighouse
+            Spawner_SpawnDelay = "生成", -- 猪屋 pighouse
             blink = "闪烁", flamethrower_cd = "极寒冰焰", ash = "燃尽",
             infest_cd = "感染冷却",
             disappear = "消失", errode = "消失",
-            --机器人扫描仪
+            -- 生物扫描分析仪 wx78_scanner
             toplightflash_tick = "正在扫描", onsucceeded_flashtick = "完成捕获", onsucceeded_timeout = "捕获冷却", chargeregenupdate = "电量增加", ANNOUNCE_WX_SCANNER_NEW_FOUND = "宣布新发现",
-            --植物人契约
+            -- 沃姆伍德的召唤物
             finish_transformed_life = "契约",
-            --水中木群落
+            -- 疙瘩树群落
             lookforfish = "出巡", eat_cooldown = "抓鱼冷却", investigating = "巡视中", enriched_cooldown = "养分吸收", shed = "脱落", facetarget = "对视", flotsamgenerator_sink = "沉没", cocoon_regrow_check = "虫茧再生", regrow_oceantreenut = "无花果种子再生",
             -- 月亮码头
             startportalevent = "事件启动", fireportalevent = "事件发生中", spawnportalloot_tick = "生成物品", right_of_passage = "通行证生效", hit = "攻击", refreshwares = "更新商品",
-            --泰拉
+            -- 盒中泰拉 terrarium.lua、恐怖之眼 eyeofterror.lua
             summon_delay = "正在召唤", warning = "预警", spawneyes_cd = "生成小眼", leash_cd = "施展法术", charge_cd = "冲撞",
             --暗影与月亮阵营
             targetswitched = "目标切换", attack_cooldown = "攻击冷却", idletimer = "柱立时间", try_crystals = "正在扩张",trynextstage = "下一阶段", seedmiasma = "溶合暗影", close = "裂隙关闭", jump_cooldown = "跳跃攻击", chase_tick = "分裂", finish_spawn = "完成生成", start_explosion = "爆炸", spawn_delay = "生成延迟", start_ball_growing = "膨胀", stalk_cd = "缓行", roar_cd = "咆哮", loot_spawn_cd = "再次生成", push_sleep_anim = "睡眠", expiretime = "失效时间", quickjump_cd = "快速跳跃", stunned = "虚弱", active_time = "活跃", supernova_cd = "超新星", erode_timer = "消失", teleportcd = "瞬移", opticblastcd = "冲击波", portalcd = "传送门", bouldercd = "巨石", dashcd = "冲撞", chompcd = "咀嚼", missiles_cd = "导弹", orbitalstrike_cd = "轨道打击", tantrum_cd = "狂怒", hackdrones_cd = "无人机入侵",
@@ -621,7 +621,7 @@ return {
             TreeDance = "树舞", --大小生物
             --海难
             startsink = "沉没", go_home_delay = "回家", SPIKE = "长刺", Run = "撕咬", --run似乎是攻击行为
-            --不妥协
+            --永不妥协
             regrow = "再生", passedby = "经过", infest =  "蛀虫", vomit_time = "呕吐", unelectrify = "放电", electrify = "充电中", scoutingparty = "侦察队", stumptime = "距离变异", pounce = "猛扑", mortar = "吐丝", RockThrow = "投掷", glassshards = "碎片攻击", summoncrystals = "召唤水晶", defusetime = "破碎", natural_death = "距离死亡", remoss = "蚜虫", podreset = "种荚恢复", refill = "重新填充", SpitCooldown = "投掷",--海象,蜘蛛女王
             --棱镜
             axeuppercut_cd = "斧头上挥", heavyhack_cd = "重劈", callforlightning_cd = "雷电招来", rangesplash_cd = "飞电/突击", flashwhirl_cd = "闪电旋风", dehydration = "脱水腐烂", birddeath = "玄鸟重生", birth = "破壳", state1 = "孵化 1 阶", state2 = "孵化 2 阶", state3 = "孵化 3 阶", taunt = "魔音绕梁", caw = "花寄语", flap = "羽乱舞", flap_pre = "羽乱舞pre", eye = "同目同心", revolt = "反抗热涌", moonsurge = "月耀涌动", fallenleaf = "掉落", swallow = "吞食", lure = "诱捕",

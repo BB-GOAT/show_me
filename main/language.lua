@@ -5,7 +5,7 @@ for key in pairs(base_strings.hint) do
     hint_sources[key] = "hint"
 end
 for key in pairs(base_strings.templates) do
-    assert(hint_sources[key] == nil, "语言包 hint 与 templates 的提示键重复: " .. key)
+    assert(hint_sources[key] == nil, "[show me] 语言包 hint 与 templates 的 " .. key .. " 重复")
     hint_sources[key] = "templates"
 end
 
