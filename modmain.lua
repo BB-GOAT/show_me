@@ -140,8 +140,9 @@ MY_DATA_BY_ID = language_data.HintKeys
 local highlight_data = Import(MODROOT .. "main/item_highlight.lua", env)
 highlight_data.SetConfigTable(client_config)
 
+local InstallHintHoverer = Import(MODROOT .. "main/hint_system.lua", env)
+
 -- 游戏内实时修改配置
-Import(MODROOT .. "main/hint_system.lua", env) -- 信息显示
 local SetupChangeModSettings = Import(MODROOT .. "main/change_modsettings.lua", env)
 local SendPlayerConfig = SetupChangeModSettings(client_config, server_config, {
     SetupLanguage = language_data.SetupLanguage,
@@ -150,6 +151,7 @@ local SendPlayerConfig = SetupChangeModSettings(client_config, server_config, {
 
 local renderers_data = Import(MODROOT .. "main/renderers.lua", env)
 renderers_data.SetConfigTable(client_config)
+InstallHintHoverer(renderers_data.FormatHoverHint)
 local DataTimerFn = renderers_data.DataTimerFn
 local GetPrefabFancyName = renderers_data.GetPrefabFancyName
 

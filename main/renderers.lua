@@ -39,6 +39,51 @@ local function DefaultDisplayFn(arr) --输入有一个特殊的结构：{ data, 
     return s
 end
 
+local function SplitHintData(value, separator) -- 拆分提示数据
+    local parts = {}
+    local start = 1
+    for first, last in function()
+        return string.find(value, separator, start, true)
+    end do
+        parts[#parts + 1] = value:sub(start, first - 1)
+        start = last + 1
+    end
+    parts[#parts + 1] = value:sub(start)
+    return parts
+end
+
+-- 将服务器发来的词条拼成提示文字，并返回可见词条数供悬浮框定位
+local function FormatHoverHint(encoded_hint)
+    local entries = {}
+    for _, encoded_entry in ipairs(SplitHintData(encoded_hint, "\2")) do
+        if encoded_entry ~= "" then
+            -- 编号词条使用 ?编号:参数，旧版文本以 @ 开头
+            local _, prefix_end, id = encoded_entry:find("^%?(%d+):")
+            local param_str = encoded_entry:sub(prefix_end and prefix_end + 1 or 2)
+            local key = MY_DATA_BY_ID[tonumber(id) or 0]
+            entries[#entries + 1] = {
+                data = key and MY_DATA[key],
+                param = SplitHintData(param_str, ","),
+                param_str = param_str,
+            }
+        end
+    end
+
+    -- 倒序删掉隐藏词条，将其余词条原地替换成提示文字
+    for i = #entries, 1, -1 do
+        local entry = entries[i]
+        local data = entry.data
+        if data and data.hidden ~= nil then
+            table.remove(entries, i)
+        elseif data and data.fn ~= nil then
+            entries[i] = data.fn(entry)
+        else
+            entries[i] = DefaultDisplayFn(entry)
+        end
+    end
+    return table.concat(entries, "\n"), #entries
+end
+
 local function DefaultFraction(arr) --典型输出：“名称：cur / max”
     local cur,mx = arr.param[1], arr.param[2]
     return arr.data.desc .. " " .. cur .. " / " .. mx
@@ -576,6 +621,6 @@ end
 return {
     DataTimerFn = DataTimerFn,
     GetPrefabFancyName = GetPrefabFancyName,
-    DefaultDisplayFn = DefaultDisplayFn,
+    FormatHoverHint = FormatHoverHint,
     SetConfigTable = SetConfigTable,
 }
