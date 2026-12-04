@@ -1,6 +1,7 @@
 -- renderers：MY_DATA 条目的渲染函数与 fn 装配
 local tonumber = _G.tonumber
 local unpack = _G.unpack
+local MainConvertTemperature = Import(MODROOT .. "main/temperature_client.lua", env)
 
 local function FormatTemplate(arr)
     return string.format(arr.data.desc, unpack(arr.param))
@@ -330,6 +331,12 @@ MY_DATA.shadow_battleaxe.fn = function(arr)
         result = string.format(strings.life_stealing, lifesteal, MY_STRINGS.hint.sanity, sanity_loss) .. "\n" .. result
     end
     return result
+end
+
+MY_DATA.temperature.sign = true
+MY_DATA.temperature.fn = function(arr)
+    arr.param[1] = MainConvertTemperature(arr.param[1])
+    return DefaultDisplayFn(arr)
 end
 
 -- Temperature: +10, 0:05

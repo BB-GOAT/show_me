@@ -1,7 +1,7 @@
 ---@diagnostic disable: lowercase-global
 local L = locale ~= "zh" and locale ~= "zhr" and locale ~= "zht"
-version = "0.65.1"
-version_compatible = "0.65"
+version = "1.0.0"
+version_compatible = "1.0.0"
 name = L and "Show Me (New)" or "Show Me (中文)"
 author = "冰冰羊, 傳說覺悟, Star, +Serp"
 
@@ -9,6 +9,10 @@ description = "当前版本: " .. version .. "\n" ..
 [[
 最新更新：
 - 将Beta版代码作为正式代码，并移除所有旧版代码
+- 优化部分模组配置项 使其行为更明确
+- 制作栏选中想要制作的目标时高亮对应地面物品/科技站
+- 删除防击飞提示
+
 遇到问题请前往创意工坊页面留言反馈
 ]]
 

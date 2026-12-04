@@ -21,23 +21,6 @@ local function MainConvertTemperature(val)
     return AOS_Temperature_fn and AOS_Temperature_fn(tonumber(val)) or ConvertTemperature(tonumber(val))
 end
 
-MY_DATA.temperature.sign = true
-MY_DATA.temperature.fn = function(arr)
-    arr.param[1] = MainConvertTemperature(arr.param[1])
-    -- DefaultDisplayFn（renderers.lua 导出，不经 env 共享）的拼接逻辑直接内联：仅 arr.param_str/desc/sign/percent 的纯字符串拼接，温度值已先行换算
-    if arr.data == nil then
-        return arr.param_str --以来自服务器的形式显示字符串（没有第一个字符）。 对“@”符号的适配
-    end
-    if arr.data.sign ~= nil and (tonumber(arr.param[1]) or -1) >= 0 then
-        arr.param[1] = "+" .. tostring(arr.param[1])
-    end
-    local s = arr.data.desc .. " " .. tostring(arr.param[1])
-    if arr.data.percent ~= nil then
-        s = s .. "%"
-    end
-    return s
-end
-
 --尝试检测客户端模组并通过 RPC 发送它们
 AddModRPCHandler("ShowMe","AOS",function(inst)
     --调用此函数将禁用此玩家的提示。
@@ -73,3 +56,5 @@ if CLIENT_SIDE then
         FixClient(inst)
     end)
 end
+
+return MainConvertTemperature

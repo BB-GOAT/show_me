@@ -9,10 +9,10 @@ local function printinvalid(rpcname, player)
     _G.TheWorld:PushEvent("invalidrpc", { player = player, rpcname = rpcname })
 end
 
----@param client_config table modmain.lua 的内存客户端配置表（直接覆盖其内容）
----@param player_config table modmain.lua 的玩家个性化配置表（服务器端使用）
+---@param client_config table
+---@param server_config table
 ---@param deps table 由 modmain.lua 注入的本地语言和高亮更新函数
-return function(client_config, player_config, deps)
+return function(client_config, server_config, deps)
     local function SendPlayerConfig()
         SendModRPCToServer(MOD_RPC.ShowMe.SendConfig, _G.ZipAndEncodeString(client_config))
     end
@@ -148,9 +148,11 @@ return function(client_config, player_config, deps)
             local value_type = _G.type(value)
             if value_type == "number" or value_type == "boolean" or value_type == "string" then
                 valid_config[name] = value
+            else
+                valid_config[name] = server_config[name]
             end
         end
-        player_config[player] = valid_config
+        player._showme_client_config = valid_config
     end)
 
     -- 原版配置屏幕没有应用回调，hook 其 Apply：应用时把屏幕收集的新配置实时生效

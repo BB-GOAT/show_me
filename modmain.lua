@@ -82,7 +82,6 @@ local SERVER_SIDE = TheNet:GetIsServer()    --服务器
 local CLIENT_SIDE = TheNet:GetIsClient() or (SERVER_SIDE and not TheNet:IsDedicated())    --本地
 local server_config = {}
 local client_config = {}
-local player_config = {}
 
 local host_overrides
 if SERVER_SIDE and CLIENT_SIDE then
@@ -137,11 +136,6 @@ local language_data = Import(MODROOT .. "main/language.lua", env)
 language_data.SetupLanguage(client_config.language)
 MY_DATA_BY_ID = language_data.HintKeys
 
-local renderers_data = Import(MODROOT .. "main/renderers.lua", env)
-renderers_data.SetConfigTable(client_config)
-local DataTimerFn = renderers_data.DataTimerFn
-local GetPrefabFancyName = renderers_data.GetPrefabFancyName
-
 -- 物品高亮
 local highlight_data = Import(MODROOT .. "main/item_highlight.lua", env)
 highlight_data.SetConfigTable(client_config)
@@ -149,12 +143,15 @@ highlight_data.SetConfigTable(client_config)
 -- 游戏内实时修改配置
 Import(MODROOT .. "main/hint_system.lua", env) -- 信息显示
 local SetupChangeModSettings = Import(MODROOT .. "main/change_modsettings.lua", env)
-local SendPlayerConfig = SetupChangeModSettings(client_config, player_config, {
+local SendPlayerConfig = SetupChangeModSettings(client_config, server_config, {
     SetupLanguage = language_data.SetupLanguage,
     RefreshChests = highlight_data.Refresh,
 })
 
-Import(MODROOT .. "main/temperature_client.lua", env) -- 温度相关
+local renderers_data = Import(MODROOT .. "main/renderers.lua", env)
+renderers_data.SetConfigTable(client_config)
+local DataTimerFn = renderers_data.DataTimerFn
+local GetPrefabFancyName = renderers_data.GetPrefabFancyName
 
 -- 描述文件工具（容器腐烂/食物增益/debuff 计时/计时器黑名单）
 local buffs_data = Import(MODROOT .. "main/buffs_timers.lua", env)
@@ -333,7 +330,7 @@ function GetTestString(item, viewer)
             modenv = env, -- 模组环境
             config = {
                 server = server_config, -- 服务器端配置
-                client = player_config[viewer] or server_config, -- 客户端配置
+                client = viewer._showme_client_config or server_config, -- 客户端配置
             },
 
             str = MY_STRINGS, -- 当前语言表
