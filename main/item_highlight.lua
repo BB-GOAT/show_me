@@ -71,9 +71,24 @@ end
 local entities, tiles = {}, {} -- entities：活动的物品、容器与制作站；tiles：现存物品图标
 local active_item -- 手持实体，用于排除光标物品图标
 local search_prefab, search_source, ingredient_timer -- 当前查找目标、触发来源与材料提示计时器
+local missing_ingredients -- 手柄选中配方时缺少的物品类型
 
 local function Matches(prefab)
-    return prefab ~= nil and prefab == search_prefab
+    return prefab ~= nil and (prefab == search_prefab or (missing_ingredients and missing_ingredients[prefab]))
+end
+
+local function MatchesContents(contents)
+    if search_prefab and contents[search_prefab] then
+        return true
+    end
+    if missing_ingredients then
+        for prefab in pairs(missing_ingredients) do
+            if contents[prefab] then
+                return true
+            end
+        end
+    end
+    return false
 end
 
 local function IsCraftingStation(inst)
@@ -125,11 +140,13 @@ local function UpdateEntity(inst)
         return
     end
     local contents = inst.ShowMe_chest_table -- 客户端解析后的容器内容集合，以 prefab 为键
-    local matches_contents = config.highlight_containers ~= false and contents and search_prefab and contents[search_prefab]
-    local matches_world = Matches(inst.prefab) and (IsWorldItem(inst)
-        or ((search_source == "recipe" or search_source == "pin") and config.highlight_ground ~= false and IsCraftingStation(inst)
-            and inst.entity:IsVisible() and not inst:HasTag("INLIMBO")))
-    SetEntityHighlight(inst, matches_contents or matches_world)
+    local matches_contents = config.highlight_containers ~= false and contents and MatchesContents(contents)
+    local matches_world = Matches(inst.prefab) and IsWorldItem(inst)
+    local matches_station = search_prefab ~= nil and inst.prefab == search_prefab
+        and (search_source == "recipe" or search_source == "pin" or search_source == "controller_recipe")
+        and config.highlight_ground ~= false and IsCraftingStation(inst)
+        and inst.entity:IsVisible() and not inst:HasTag("INLIMBO")
+    SetEntityHighlight(inst, matches_contents or matches_world or matches_station)
 end
 
 -- 登记实体，由事件维护活动集合，返回高亮刷新回调
@@ -363,14 +380,31 @@ AddClassPostConstruct("components/inventoryitem_replica", function(replica) -- r
     inst:DoTaskInTime(0, refresh) -- 返回构造函数后 replica 才写入 inst.replica
 end)
 
+local function SameIngredients(first, second)
+    if first == nil or second == nil then
+        return first == second
+    end
+    for prefab in pairs(first) do
+        if not second[prefab] then
+            return false
+        end
+    end
+    for prefab in pairs(second) do
+        if not first[prefab] then
+            return false
+        end
+    end
+    return true
+end
+
 -- 新的查找替换当前目标，同时取消旧的材料清除任务
-local function SetSearchTarget(prefab, source)
+local function SetSearchTarget(prefab, source, ingredients)
     if ingredient_timer then
         ingredient_timer:Cancel()
         ingredient_timer = nil
     end
-    if search_prefab ~= prefab or search_source ~= source then
-        search_prefab, search_source = prefab, source
+    if search_prefab ~= prefab or search_source ~= source or not SameIngredients(missing_ingredients, ingredients) then
+        search_prefab, search_source, missing_ingredients = prefab, source, ingredients
         RefreshAll()
         return true
     end
@@ -418,7 +452,7 @@ function IngredientUI:OnGainFocus(...)
     end
     local texture = self.ing and self.ing.texture -- 材料图标的纹理路径
     local prefab = type(texture) == "string" and texture:match("([^/]+)%.tex$") -- 从纹理文件名提取材料类型
-    if owner and owner.owner == _G.ThePlayer and prefab then
+    if owner and owner.owner == _G.ThePlayer and prefab and not _G.TheInput:ControllerAttached() then
         SetSearchTarget(prefab, "ingredient")
         ingredient_timer = _G.ThePlayer:DoTaskInTime(5, function()
             ingredient_timer = nil
@@ -445,7 +479,8 @@ function CraftingMenuDetails:PopulateRecipeDetailPanel(data, ...)
     local recipe = data and data.recipe
     local previous_recipe = self.data and self.data.recipe
     -- 打开制作栏自动恢复上次配方时，原版尚未将制作栏标为打开
-    if self.owner == _G.ThePlayer and self.crafting_hud:IsCraftingOpen() and recipe ~= previous_recipe then
+    if self.owner == _G.ThePlayer and not _G.TheInput:ControllerAttached()
+        and self.crafting_hud:IsCraftingOpen() and recipe ~= previous_recipe then
         return UpdateRecipeSearch(data, PopulateRecipeDetailPanel(self, data, ...))
     end
     return PopulateRecipeDetailPanel(self, data, ...)
@@ -460,8 +495,8 @@ function CraftingMenuWidget:MakeRecipeList(...)
         local onclick = button.onclick
         button:SetOnClick(function(...)
             -- 再次点击当前配方时，原版直接尝试制作，不会刷新详情面板
-            if self.owner == _G.ThePlayer and self.crafting_hud:IsCraftingOpen() and _G.TheFrontEnd.isprimary
-                and cell.data and cell.data == self.details_root.data then
+            if self.owner == _G.ThePlayer and not _G.TheInput:ControllerAttached() and _G.TheFrontEnd.isprimary
+                and self.crafting_hud:IsCraftingOpen() and cell.data and cell.data == self.details_root.data then
                 UpdateRecipeSearch(cell.data)
             end
             return onclick(...)
@@ -475,7 +510,8 @@ local hovered_pin
 local PinSlotOnGainFocus = PinSlot.OnGainFocus
 function PinSlot:OnGainFocus(...)
     PinSlotOnGainFocus(self, ...)
-    if self.owner == _G.ThePlayer and self.focus and _G.TheFrontEnd.tracking_mouse then
+    if self.owner == _G.ThePlayer and self.focus and _G.TheFrontEnd.tracking_mouse
+        and not _G.TheInput:ControllerAttached() then
         hovered_pin = self
         local recipe = self.recipe_name and _G.AllRecipes[self.recipe_name]
         if recipe then
@@ -496,12 +532,84 @@ function PinSlot:OnLoseFocus(...)
     end
 end
 
-local CraftingMenuHUD = require("widgets/redux/craftingmenu_hud")
-local CloseCraftingMenu = CraftingMenuHUD.Close
-function CraftingMenuHUD:Close(...)
-    CloseCraftingMenu(self, ...)
-    if self.owner == _G.ThePlayer and not self:IsCraftingOpen() then
-        ClearSearchTarget("recipe")
+local function GetMissingIngredients(owner, recipe)
+    local builder = owner.replica.builder
+    local inventory = owner.replica.inventory
+    if builder == nil or inventory == nil or builder:IsFreeBuildMode() or builder:IsBuildBuffered(recipe.name) then
+        return nil
     end
+
+    -- 沿用原版制作栏的数量、折扣和容器范围判定
+    local modifier = builder:IngredientMod()
+    local missing
+    for _, ingredient in ipairs(recipe.ingredients) do
+        local prefab = ingredient.type
+        local amount = math.max(1, _G.RoundBiasedUp(ingredient.amount * modifier))
+        if prefab ~= recipe.product and not inventory:Has(prefab, amount, true) then
+            missing = missing or {}
+            missing[prefab] = true
+        end
+    end
+    return missing
 end
+
+local function GetControllerRecipe(hud)
+    if not _G.TheInput:ControllerAttached() or active_item
+        or _G.TheFrontEnd:GetActiveScreen() ~= hud.owner.HUD then
+        return nil
+    end
+
+    local pin = hud.pinbar:GetFocusSlot()
+    if pin and pin.recipe_name then
+        return _G.AllRecipes[pin.recipe_name]
+    end
+
+    local grid = hud.craftingmenu.recipe_grid
+    local cell = hud:IsCraftingOpen() and grid.focus and grid.widgets_to_update[grid.focused_widget_index]
+    return cell and cell.focus and cell.data and cell.data.recipe or nil
+end
+
+AddClassPostConstruct("widgets/redux/craftingmenu_hud", function(hud)
+    local OnUpdate = hud.OnUpdate
+    local selected_recipe
+
+    local function UpdateControllerSearch(refresh)
+        if hud.owner ~= _G.ThePlayer then
+            return
+        end
+
+        local recipe = GetControllerRecipe(hud)
+        if recipe then
+            if refresh or recipe ~= selected_recipe or search_source ~= "controller_recipe" then
+                SetSearchTarget(recipe.product, "controller_recipe", GetMissingIngredients(hud.owner, recipe))
+            end
+        else
+            ClearSearchTarget("controller_recipe")
+        end
+        selected_recipe = recipe
+    end
+
+    hud.OnUpdate = function(self, dt)
+        -- 原版在刷新配方后清除更新标记
+        local refresh = self:NeedsToUpdate()
+        OnUpdate(self, dt)
+        UpdateControllerSearch(refresh)
+    end
+
+    local Open = hud.Open
+    hud.Open = function(self, ...)
+        Open(self, ...)
+        UpdateControllerSearch(false)
+    end
+
+    local Close = hud.Close
+    hud.Close = function(self, ...)
+        Close(self, ...)
+        if self.owner == _G.ThePlayer and not self:IsCraftingOpen() then
+            ClearSearchTarget("recipe")
+            UpdateControllerSearch(false)
+        end
+    end
+end)
+
 return api

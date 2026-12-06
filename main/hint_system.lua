@@ -48,11 +48,55 @@ local function CheckUserHint(target)
     return ""
 end
 
+local function IsControllerHudActive(owner)
+    local hud = owner.HUD
+    return owner == _G.ThePlayer and hud ~= nil and hud:IsVisible()
+        and _G.TheFrontEnd:GetActiveScreen() == hud and _G.TheInput:ControllerAttached()
+end
+
+local function GetControllerInventoryTarget(inventory)
+    local item = inventory:GetCursorItem()
+    if item ~= nil and item:IsValid() and item.replica.inventoryitem ~= nil then
+        return item
+    end
+    item = inventory.cursortile and inventory.cursortile.item
+    if item ~= nil and item:IsValid() and item.replica.inventoryitem ~= nil then
+        return item
+    end
+end
+
+local function PositionControllerHint(hint, anchor)
+    -- 额外文本随原版提示的坐标和缩放移动，接近屏幕底部时放到上方
+    if hint.parent ~= anchor then
+        anchor:AddChild(hint)
+    end
+    local _, anchor_height = anchor:GetRegionSize()
+    local width, height = hint:GetRegionSize()
+    local distance = (anchor_height + height) * .5 + 6
+    local position = anchor:GetWorldPosition()
+    local scale = anchor:GetScale()
+    local screen_width, screen_height = _G.TheSim:GetScreenSize()
+    local half_width = math.min(width * scale.x * .5, screen_width * .5)
+    local half_height = math.min(height * scale.y * .5, screen_height * .5)
+    local y = position.y - distance * scale.y
+    if y < half_height then
+        y = position.y + distance * scale.y
+    end
+    hint:SetPosition(
+        (math.clamp(position.x, half_width, screen_width - half_width) - position.x) / scale.x,
+        (math.clamp(y, half_height, screen_height - half_height) - position.y) / scale.y,
+        0)
+end
+
 local function InstallHintHoverer(FormatHoverHint) -- FormatHoverHint 由 renderers.lua 提供
     if CLIENT_SIDE then
         local last_target
         local last_request_time = 0
         local function RequestHoverHint(target) -- 请求目标数据
+            if target == nil then
+                last_target = nil
+                return
+            end
             local now = _G.GetTime()
             -- 切换目标时立即请求，同一目标超过一秒才重新请求
             if target ~= last_target or last_request_time + 1 < now then
@@ -82,6 +126,9 @@ local function InstallHintHoverer(FormatHoverHint) -- FormatHoverHint 由 render
         end
 
         local function GetHoverText(base_text)
+            if _G.TheInput:ControllerAttached() then
+                return base_text
+            end
             local target = GetHoverTarget()
             if target == nil then
                 return base_text
@@ -141,6 +188,111 @@ local function InstallHintHoverer(FormatHoverHint) -- FormatHoverHint 由 render
                 0)
                 if self.force_settle_text then
                     self:SettleTextPosition()
+                end
+            end
+        end)
+
+        local function GetControllerHintText(target)
+            local encoded_hint = CheckUserHint(target)
+            if encoded_hint ~= "" then
+                return FormatHoverHint(encoded_hint)
+            end
+            return ""
+        end
+
+        local Text = require("widgets/text")
+        AddClassPostConstruct("widgets/inventorybar", function(inventory)
+            local title = inventory.actionstringtitle
+            local hint = title:AddChild(Text(_G.TALKINGFONT, 25))
+            hint:SetClickable(false)
+            hint:Hide()
+
+            -- 原版用标题的尺寸排列物品名和按键提示，计算时为属性文字留出空间
+            local GetRegionSize = title.GetRegionSize
+            function title:GetRegionSize()
+                local width, height = GetRegionSize(self)
+                if hint.shown then
+                    local hint_width, hint_height = hint:GetRegionSize()
+                    return math.max(width, hint_width), height + hint_height
+                end
+                return width, height
+            end
+
+            local UpdateCursorText = inventory.UpdateCursorText
+            function inventory:UpdateCursorText()
+                local target = IsControllerHudActive(self.owner) and GetControllerInventoryTarget(self)
+                local info = target and GetControllerHintText(target) or ""
+                if hint:GetString() ~= info then
+                    hint:SetString(info)
+                    if info ~= "" then
+                        hint:Show()
+                    else
+                        hint:Hide()
+                    end
+                end
+
+                UpdateCursorText(self)
+
+                if hint.shown then
+                    local _, title_height = GetRegionSize(title)
+                    local _, hint_height = hint:GetRegionSize()
+                    local x, y, z = title:GetPositionXYZ()
+                    title:SetPosition(x, y + hint_height * .5, z)
+                    hint:SetPosition(0, -(title_height + hint_height) * .5, 0)
+                    hint:SetColour(title:GetColour())
+                end
+            end
+        end)
+
+        AddClassPostConstruct("widgets/controls", function(controls)
+            local hint = controls:AddChild(Text(_G.TALKINGFONT, 28))
+            hint:SetClickable(false)
+            hint:Hide()
+
+            local HighlightActionItem = controls.HighlightActionItem
+            function controls:HighlightActionItem(item_index, item_in_actions, ...)
+                HighlightActionItem(self, item_index, item_in_actions, ...)
+
+                if self.owner == _G.ThePlayer and _G.TheInput:ControllerAttached() then
+                    local target, anchor
+                    if IsControllerHudActive(self.owner) then
+                        if self.inv.actionstring:IsVisible() then
+                            target = GetControllerInventoryTarget(self.inv)
+                        end
+                        if target == nil then
+                            local controller = self.owner.components.playercontroller
+                            if item_index ~= nil then
+                                target = controller:GetControllerTarget()
+                                anchor = item_in_actions and self.playeractionhint.text or self.groundactionhint.text
+                            elseif self.attackhint:IsVisible() then
+                                target = controller:GetControllerAttackTarget()
+                                anchor = self.attackhint.text
+                            end
+                            if target ~= nil and not target:IsValid() then
+                                target = nil
+                            end
+                        end
+                    end
+
+                    -- 库存和世界提示共用一份回包，始终只请求当前优先目标
+                    RequestHoverHint(target)
+                    if target ~= nil and anchor ~= nil then
+                        local info = GetControllerHintText(target)
+                        if info ~= "" then
+                            if hint:GetString() ~= info then
+                                hint:SetString(info)
+                            end
+                            PositionControllerHint(hint, anchor)
+                            if not hint.shown then
+                                hint:Show()
+                            end
+                            return
+                        end
+                    end
+                end
+
+                if hint.shown then
+                    hint:Hide()
                 end
             end
         end)

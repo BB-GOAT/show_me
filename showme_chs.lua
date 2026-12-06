@@ -1,4 +1,5 @@
 return {
+    settings_command = "Show Me 设置",
     hint = { -- 提示标签，由加载器写入 MY_DATA 对应条目的 desc
         -- 护甲与位面防御
         armor = "防御: ",

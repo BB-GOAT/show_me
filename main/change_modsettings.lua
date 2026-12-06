@@ -1,5 +1,5 @@
 -- change_modsettings：游戏内实时修改模组设置
--- 通过 /showme 命令打开客户端配置屏幕，点“应用”后无需重启立即生效：
+-- 通过 /showme 或社交菜单打开客户端配置，应用后立即生效
 
 local TheNet = _G.TheNet
 local CLIENT_SIDE = TheNet:GetIsClient() or (TheNet:GetIsServer() and not TheNet:IsDedicated())
@@ -114,8 +114,8 @@ return function(client_config, server_config, deps)
         if active_screen ~= nil and (active_screen.name == "ModConfigurationScreen" or active_screen.name == "RemiNewModConfigurationScreen") then
             return
         end
-        -- 开启【配置扩展】模组时优先使用它的设置屏幕
-        if _G.KnownModIndex:IsModEnabledAny("workshop-3317960157") then
+        -- 手柄使用支持应用和重置快捷操作的原版配置屏幕
+        if not _G.TheInput:ControllerAttached() and _G.KnownModIndex:IsModEnabledAny("workshop-3317960157") then
             local ok, RemiConfigScreen = _G.pcall(_G.require, "widgets/remi_newmodconfigurationscreen")
             if ok and RemiConfigScreen ~= nil then
                 PushConfigScreenOnlyLive(function()
@@ -173,9 +173,15 @@ return function(client_config, server_config, deps)
         end
     end)
 
-    -- /showme 命令：在游戏内打开配置屏幕
-    MOD_util:AddUserCommand("showme", {}, function()
-        OpenShowMeConfigScreen()
-    end)
+    AddUserCommand("showme", {
+        menusort = 1,
+        prettyname = function() return MY_STRINGS.settings_command end,
+        emote = true,
+        permission = _G.COMMAND_PERMISSION.USER,
+        slash = true,
+        servermenu = true,
+        params = {},
+        localfn = OpenShowMeConfigScreen,
+    })
     return SendPlayerConfig
 end
