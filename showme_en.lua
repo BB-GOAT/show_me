@@ -14,6 +14,8 @@ return {
 
         -- 战斗属性
         resist = "Resistance: ",
+        freeze_resist = "Freeze Resistance: ",
+        sleep_resist = "Sleep Resistance: ",
         dmg_character = "Damage: ",
         strength = 'Strength: ',
 
@@ -168,6 +170,13 @@ return {
     },
 
     templates = { -- 整句提示，客户端按提示键取模板并填入参数
+        -- freezable.lua
+        freeze_thaw_start = "Thawing starts in %s",
+        freeze_thaw_complete = "Fully thawed in %s",
+
+        -- sleeper.lua
+        sleep_wake_attempt = "Wake-up attempt in %s",
+
         -- abigail_elixir.lua
         ghost_regen_seconds = "Health regen: +%s / sec, Duration%s sec",
         ghost_regen_days = "Health regen: +%s / sec, Duration%s days",

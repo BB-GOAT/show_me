@@ -224,6 +224,9 @@ local function DisplayTimeTemplate(arr)
 end
 
 MY_DATA.fuel_value.fn = DisplayTimeTemplate
+MY_DATA.freeze_thaw_start.fn = DisplayTimeTemplate
+MY_DATA.freeze_thaw_complete.fn = DisplayTimeTemplate
+MY_DATA.sleep_wake_attempt.fn = DisplayTimeTemplate
 MY_DATA.time_for_next_tool.fn = DisplayTimeTemplate
 MY_DATA.rain_start.fn = DisplayTimeTemplate
 MY_DATA.rain_stop.fn = DisplayTimeTemplate

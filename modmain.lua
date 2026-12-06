@@ -44,7 +44,7 @@ local showme_descriptors = _G.setmetatable({}, {
     end,
 })
 
-local prefab_routes, tag_routes, field_routes, weapon_routes = {}, {}, {}, {} -- Prefab、Tag、字段、手持特定武器
+local prefab_routes, tag_routes, field_routes = {}, {}, {} -- Prefab、Tag、字段
 
 -- 第三方模组适配接口：注册额外的组件识别，请在 AddSimPostInit 等游戏启动后的时机调用，确保本模组已加载
 -- descriptor 形如 { Describe = function(component, context) ... end }，context 结构见 GetTestString 内的 context
@@ -248,7 +248,6 @@ local FEATURE_DESCRIPTOR_FILES = {
     "abigail_elixir", -- 阿比盖尔药水：显示回血、攻击、移速或护盾效果及持续时间
     "food_units", -- 烹饪食材：显示肉度、菜度等食材单位
     "season_rocks", -- 岩石与金矿：未启用综合状态显示时，显示季节、剩余天数及世界温度
-    "weapon_resist", -- 手持冰杖或催眠吹箭：显示目标的冰冻或睡眠抗性及当前剩余值
 }
 
 local dynamic_prefab_modules = {} -- 动态匹配
@@ -271,9 +270,6 @@ AddSimPostInit(function()
         end
         for name in pairs(mod.fields or {}) do
             if field_routes[name] == nil then field_routes[name] = mod end
-        end
-        for name in pairs(mod.viewer_holding or {}) do
-            if weapon_routes[name] == nil then weapon_routes[name] = mod end
         end
     end
 end)
@@ -386,16 +382,6 @@ function GetTestString(item, viewer)
     for field_name, fdesc in pairs(field_routes) do
         if item[field_name] and fdesc.Describe then
             CollectEntries(fdesc.Describe(context))
-        end
-    end
-
-    -- 查看者手持武器路由（weapon_resist：冰杖/睡眠吹箭/排箫显示目标抗性）
-    local viewer_inventory = viewer.components.inventory
-    local viewer_weapon = viewer_inventory and viewer_inventory:GetEquippedItem(_G.EQUIPSLOTS.HANDS)
-    if viewer_weapon then
-        local wdesc = weapon_routes[viewer_weapon.prefab]
-        if wdesc and wdesc.Describe then
-            CollectEntries(wdesc.Describe(context))
         end
     end
 
