@@ -6,11 +6,6 @@ local Describe = function(self, context)
     local utils = context.utils
     local entries = {}
 
-    -- item_info_mod：客户端显式开启优先，客户端为默认档(0)时跟随服务器设置
-    local item_info_mod = context.config.client.item_info_mod
-    if item_info_mod == 0 then
-        item_info_mod = context.config.server.item_info_mod
-    end
     local show_planar_resist = context.config.client.show_planar_resist and context.config.server.show_planar_resist
 
     if self.damagemultiplier and self.damagemultiplier ~= 1 then
@@ -48,8 +43,7 @@ local Describe = function(self, context)
 
     -- 攻击范围：原版范围链的 combat 兑底分支（纯 combat 物品），
     -- 生物/武器/投射物场景分别由 health、weapon、range 描述文件处理
-    if item_info_mod == 0
-        and (entity.components.health == nil or entity.grow_stage)
+    if (entity.components.health == nil or entity.grow_stage)
         and entity.components.weapon == nil
         and entity.components.projectile == nil
         and self.attackrange and type(self.attackrange) == "number" and self.attackrange > 2.5

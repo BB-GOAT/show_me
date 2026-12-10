@@ -25,16 +25,9 @@ end
 local Describe = function(self, context)
     local entries = {}
 
-    -- item_info_mod：客户端显式开启优先，客户端为默认档(0)时跟随服务器设置
-    local item_info_mod = context.config.client.item_info_mod
-    if item_info_mod == 0 then
-        item_info_mod = context.config.server.item_info_mod
-    end
-    if item_info_mod == 0 then
-        local val = GetEquipmentSanity(context.entity, context.player)
-        if val and val ~= 0 then
-            table.insert(entries, { data_key = "sanity", params = { context.utils.round2(val, 1) } })
-        end
+    local val = GetEquipmentSanity(context.entity, context.player)
+    if val and val ~= 0 then
+        table.insert(entries, { data_key = "sanity", params = { context.utils.round2(val, 1) } })
     end
 
     -- 移速（仅在可装备item上显示）

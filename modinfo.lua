@@ -255,18 +255,6 @@ configuration_options =
         live_config = true,
     },
     {
-        name = "item_info_mod",
-        label = "兼容 Item Info 模组",
-        hover = "如果打开，Show me将不显示与item info相同的信息",
-        options =
-        {
-            { description = "关闭", data = 0, hover = "没开item info模组默认关闭就好" },
-            { description = "开启", data = 1, hover = "** Show me将不显示与item info相同的信息 **" },
-        },
-        default = 0,
-        live_config = true,
-    },
-    {
         name = "show_itemmimic",
         label = "显示拟态信息",
         hover = "显示拟态物品的显形倒计时及暂停状态",

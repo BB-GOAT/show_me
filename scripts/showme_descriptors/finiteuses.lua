@@ -9,13 +9,6 @@ local Describe = function(self, context)
     if context.config.server.show_tool_remaining_uses == 2 or context.config.client.show_tool_remaining_uses ~= 1 then
         return nil
     end
-    local item_info_mod = context.config.client.item_info_mod
-    if item_info_mod == 0 then
-        item_info_mod = context.config.server.item_info_mod
-    end
-    if item_info_mod ~= 0 then
-        return nil
-    end
     if context.entity:HasTag("hide_percentage") then
         return nil
     end

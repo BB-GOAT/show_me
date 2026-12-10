@@ -31,14 +31,6 @@ local function GetWeaponDamage(weapon, viewer) -- 以普通拳击袋为目标查
 end
 
 local Describe = function(self, context)
-    -- item_info_mod：客户端显式开启优先，客户端为默认档(0)时跟随服务器设置
-    local item_info_mod = context.config.client.item_info_mod
-    if item_info_mod == 0 then
-        item_info_mod = context.config.server.item_info_mod
-    end
-    if item_info_mod ~= 0 then
-        return nil
-    end
     local entity = context.entity
     local utils = context.utils
     local c = entity.components
