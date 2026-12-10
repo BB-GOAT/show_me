@@ -640,4 +640,9 @@ return {
         _in = " 大約 ",
         spawn_in = "刷新: ",
     },
+    clock_hint = { -- 时钟悬停提示当前阶段剩余时间
+        day = "白天",
+        dusk = "黃昏",
+        night = "夜晚",
+    },
 }

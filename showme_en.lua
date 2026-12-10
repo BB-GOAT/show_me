@@ -641,4 +641,9 @@ return {
         _in = " approx. ",
         spawn_in = "Spawn in: ",
     },
+    clock_hint = { -- 时钟悬停提示当前阶段剩余时间
+        day = "Day",
+        dusk = "Dusk",
+        night = "Night",
+    },
 }

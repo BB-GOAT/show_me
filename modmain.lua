@@ -177,6 +177,8 @@ end
 -------------------------------------------------- CLIENT --------------------------------------------------
 
 if CLIENT_SIDE then
+    Import(MODROOT .. "main/clock_hint.lua", env)
+
     MOD_util:AddPlayerPostInit(function(world, inst)
         if inst ~= _G.ThePlayer then
             return
