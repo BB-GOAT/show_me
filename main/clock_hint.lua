@@ -10,7 +10,7 @@ local function GetClockHint(clock)
     local minutes = math.floor(remaining / 60)
     local seconds = remaining % 60
 
-    return string.format("%s:\n%d:%02d", MY_STRINGS.clock_hint[phase], minutes, seconds)
+    return string.format("%s\n%d:%02d", MY_STRINGS.clock_hint[phase], minutes, seconds)
 end
 
 local function UpdateClockHint(clock)
