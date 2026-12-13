@@ -143,7 +143,8 @@ local function UpdateEntity(inst)
     local matches_contents = config.highlight_containers ~= false and contents and MatchesContents(contents)
     local matches_world = Matches(inst.prefab) and IsWorldItem(inst)
     local matches_station = search_prefab ~= nil and inst.prefab == search_prefab
-        and (search_source == "recipe" or search_source == "pin" or search_source == "controller_recipe")
+        and (search_source == "recipe" or search_source == "pin"
+            or search_source == "controller_recipe" or search_source == "controller_pin")
         and config.highlight_ground ~= false and IsCraftingStation(inst)
         and inst.entity:IsVisible() and not inst:HasTag("INLIMBO")
     SetEntityHighlight(inst, matches_contents or matches_world or matches_station)
@@ -452,7 +453,7 @@ function IngredientUI:OnGainFocus(...)
     end
     local texture = self.ing and self.ing.texture -- 材料图标的纹理路径
     local prefab = type(texture) == "string" and texture:match("([^/]+)%.tex$") -- 从纹理文件名提取材料类型
-    if owner and owner.owner == _G.ThePlayer and prefab and not _G.TheInput:ControllerAttached() then
+    if owner and owner.owner == _G.ThePlayer and prefab and not IsControllerMode then
         SetSearchTarget(prefab, "ingredient")
         ingredient_timer = _G.ThePlayer:DoTaskInTime(5, function()
             ingredient_timer = nil
@@ -471,65 +472,6 @@ local function UpdateRecipeSearch(data, ...)
         ClearSearchTarget("recipe")
     end
     return ...
-end
-
-local CraftingMenuDetails = require("widgets/redux/craftingmenu_details")
-local PopulateRecipeDetailPanel = CraftingMenuDetails.PopulateRecipeDetailPanel
-function CraftingMenuDetails:PopulateRecipeDetailPanel(data, ...)
-    local recipe = data and data.recipe
-    local previous_recipe = self.data and self.data.recipe
-    -- 打开制作栏自动恢复上次配方时，原版尚未将制作栏标为打开
-    if self.owner == _G.ThePlayer and not _G.TheInput:ControllerAttached()
-        and self.crafting_hud:IsCraftingOpen() and recipe ~= previous_recipe then
-        return UpdateRecipeSearch(data, PopulateRecipeDetailPanel(self, data, ...))
-    end
-    return PopulateRecipeDetailPanel(self, data, ...)
-end
-
-local CraftingMenuWidget = require("widgets/redux/craftingmenu_widget")
-local MakeRecipeList = CraftingMenuWidget.MakeRecipeList
-function CraftingMenuWidget:MakeRecipeList(...)
-    local grid = MakeRecipeList(self, ...)
-    for _, cell in ipairs(grid:GetListWidgets()) do
-        local button = cell.cell_root
-        local onclick = button.onclick
-        button:SetOnClick(function(...)
-            -- 再次点击当前配方时，原版直接尝试制作，不会刷新详情面板
-            if self.owner == _G.ThePlayer and not _G.TheInput:ControllerAttached() and _G.TheFrontEnd.isprimary
-                and self.crafting_hud:IsCraftingOpen() and cell.data and cell.data == self.details_root.data then
-                UpdateRecipeSearch(cell.data)
-            end
-            return onclick(...)
-        end)
-    end
-    return grid
-end
-
-local PinSlot = require("widgets/redux/craftingmenu_pinslot")
-local hovered_pin
-local PinSlotOnGainFocus = PinSlot.OnGainFocus
-function PinSlot:OnGainFocus(...)
-    PinSlotOnGainFocus(self, ...)
-    if self.owner == _G.ThePlayer and self.focus and _G.TheFrontEnd.tracking_mouse
-        and not _G.TheInput:ControllerAttached() then
-        hovered_pin = self
-        local recipe = self.recipe_name and _G.AllRecipes[self.recipe_name]
-        if recipe then
-            SetSearchTarget(recipe.product, "pin")
-        else
-            ClearSearchTarget("pin")
-        end
-    end
-end
-
-local PinSlotOnLoseFocus = PinSlot.OnLoseFocus
-function PinSlot:OnLoseFocus(...)
-    PinSlotOnLoseFocus(self, ...)
-    -- 原版先聚焦新格子，再清除旧格子的焦点
-    if hovered_pin == self then
-        hovered_pin = nil
-        ClearSearchTarget("pin")
-    end
 end
 
 local function GetMissingIngredients(owner, recipe)
@@ -553,53 +495,173 @@ local function GetMissingIngredients(owner, recipe)
     return missing
 end
 
-local function GetControllerRecipe(hud)
-    if not _G.TheInput:ControllerAttached() or active_item
-        or _G.TheFrontEnd:GetActiveScreen() ~= hud.owner.HUD then
+local hovered_controller_pin
+local selected_controller_recipe
+
+local function SetControllerRecipeSearch(owner, recipe, source, refresh)
+    if recipe == nil then
+        ClearSearchTarget(source)
+    elseif refresh or recipe ~= selected_controller_recipe or search_source ~= source then
+        selected_controller_recipe = recipe
+        SetSearchTarget(recipe.product, source, GetMissingIngredients(owner, recipe))
+    end
+end
+
+local function ClearControllerSearch()
+    hovered_controller_pin = nil
+    ClearSearchTarget("controller_recipe")
+    ClearSearchTarget("controller_pin")
+end
+
+local function GetControllerRecipe(hud, is_controller)
+    if is_controller == nil then
+        is_controller = IsControllerMode
+    end
+    if not is_controller or active_item or _G.TheFrontEnd:GetActiveScreen() ~= hud.owner.HUD then
         return nil
     end
 
     local pin = hud.pinbar:GetFocusSlot()
     if pin and pin.recipe_name then
-        return _G.AllRecipes[pin.recipe_name]
+        return _G.AllRecipes[pin.recipe_name], "controller_pin", pin
     end
 
     local grid = hud.craftingmenu.recipe_grid
     local cell = hud:IsCraftingOpen() and grid.focus and grid.widgets_to_update[grid.focused_widget_index]
-    return cell and cell.focus and cell.data and cell.data.recipe or nil
+    if cell and cell.focus and cell.data and cell.data.recipe then
+        return cell.data.recipe, "controller_recipe"
+    end
+end
+
+local function RefreshControllerSearch(hud, refresh, is_controller)
+    if hud.owner ~= _G.ThePlayer then
+        return
+    end
+
+    local recipe, source, pin = GetControllerRecipe(hud, is_controller)
+    if recipe then
+        hovered_controller_pin = pin
+        SetControllerRecipeSearch(hud.owner, recipe, source, refresh)
+    else
+        ClearControllerSearch()
+    end
+end
+
+local CraftingMenuDetails = require("widgets/redux/craftingmenu_details")
+local PopulateRecipeDetailPanel = CraftingMenuDetails.PopulateRecipeDetailPanel
+function CraftingMenuDetails:PopulateRecipeDetailPanel(data, ...)
+    -- 打开制作栏自动恢复上次配方时，原版尚未将制作栏标为打开
+    if not IsControllerMode and self.owner == _G.ThePlayer and self.crafting_hud:IsCraftingOpen() then
+        local recipe = data and data.recipe
+        local previous_recipe = self.data and self.data.recipe
+        if recipe ~= previous_recipe then
+            return UpdateRecipeSearch(data, PopulateRecipeDetailPanel(self, data, ...))
+        end
+    end
+    return PopulateRecipeDetailPanel(self, data, ...)
+end
+
+local CraftingMenuWidget = require("widgets/redux/craftingmenu_widget")
+local MakeRecipeList = CraftingMenuWidget.MakeRecipeList
+function CraftingMenuWidget:MakeRecipeList(...)
+    local grid = MakeRecipeList(self, ...)
+    for _, cell in ipairs(grid:GetListWidgets()) do
+        local button = cell.cell_root
+        local onclick = button.onclick
+        button:SetOnClick(function(...)
+            -- 再次点击当前配方时，原版直接尝试制作，不会刷新详情面板
+            if self.owner == _G.ThePlayer and not IsControllerMode and _G.TheFrontEnd.isprimary
+                and self.crafting_hud:IsCraftingOpen() and cell.data and cell.data == self.details_root.data then
+                UpdateRecipeSearch(cell.data)
+            end
+            return onclick(...)
+        end)
+    end
+    local cells = grid.list_root.grid
+    local SetFocusFromChild = cells.SetFocusFromChild
+    cells.SetFocusFromChild = function(cells, child, ...)
+        SetFocusFromChild(cells, child, ...)
+        -- 父控件更新焦点后，才能读取新配方并排除之前选中的置顶槽
+        if IsControllerMode then
+            RefreshControllerSearch(self.crafting_hud, false)
+        end
+    end
+
+    grid:SetOnLoseFocus(function()
+        if IsControllerMode then
+            ClearSearchTarget("controller_recipe")
+        end
+    end)
+
+    local RefreshView = grid.RefreshView
+    grid.RefreshView = function(grid, ...)
+        RefreshView(grid, ...)
+        -- 滚动可替换当前格子的配方，格子本身仍保留焦点
+        if IsControllerMode and grid.focus then
+            RefreshControllerSearch(self.crafting_hud, false)
+        end
+    end
+    return grid
+end
+
+local Refresh = CraftingMenuWidget.Refresh
+function CraftingMenuWidget:Refresh(...)
+    Refresh(self, ...)
+    if IsControllerMode then
+        RefreshControllerSearch(self.crafting_hud, true)
+    end
+end
+
+local PinSlot = require("widgets/redux/craftingmenu_pinslot")
+local hovered_pin
+local PinSlotOnGainFocus = PinSlot.OnGainFocus
+function PinSlot:OnGainFocus(...)
+    PinSlotOnGainFocus(self, ...)
+    if self.focus and self.owner == _G.ThePlayer then
+        local recipe = self.recipe_name and _G.AllRecipes[self.recipe_name]
+        if IsControllerMode then
+            if not active_item and _G.TheFrontEnd:GetActiveScreen() == self.owner.HUD then
+                hovered_controller_pin = self
+                SetControllerRecipeSearch(self.owner, recipe, "controller_pin", true)
+            end
+        elseif _G.TheFrontEnd.tracking_mouse then
+            hovered_pin = self
+            if recipe then
+                SetSearchTarget(recipe.product, "pin")
+            else
+                ClearSearchTarget("pin")
+            end
+        end
+    end
+end
+
+local PinSlotOnLoseFocus = PinSlot.OnLoseFocus
+function PinSlot:OnLoseFocus(...)
+    PinSlotOnLoseFocus(self, ...)
+    -- 原版先聚焦新格子，再清除旧格子的焦点
+    if hovered_pin == self then
+        hovered_pin = nil
+        ClearSearchTarget("pin")
+    end
+    if hovered_controller_pin == self then
+        hovered_controller_pin = nil
+        ClearSearchTarget("controller_pin")
+    end
 end
 
 AddClassPostConstruct("widgets/redux/craftingmenu_hud", function(hud)
-    local OnUpdate = hud.OnUpdate
-    local selected_recipe
-
-    local function UpdateControllerSearch(refresh)
-        if hud.owner ~= _G.ThePlayer then
-            return
-        end
-
-        local recipe = GetControllerRecipe(hud)
-        if recipe then
-            if refresh or recipe ~= selected_recipe or search_source ~= "controller_recipe" then
-                SetSearchTarget(recipe.product, "controller_recipe", GetMissingIngredients(hud.owner, recipe))
-            end
-        else
-            ClearSearchTarget("controller_recipe")
-        end
-        selected_recipe = recipe
-    end
-
-    hud.OnUpdate = function(self, dt)
-        -- 原版在刷新配方后清除更新标记
-        local refresh = self:NeedsToUpdate()
-        OnUpdate(self, dt)
-        UpdateControllerSearch(refresh)
+    local RefreshControllers = hud.RefreshControllers
+    hud.RefreshControllers = function(self, is_controller, ...)
+        RefreshControllers(self, is_controller, ...)
+        RefreshControllerSearch(self, true, is_controller)
     end
 
     local Open = hud.Open
     hud.Open = function(self, ...)
         Open(self, ...)
-        UpdateControllerSearch(false)
+        if IsControllerMode then
+            RefreshControllerSearch(self, false)
+        end
     end
 
     local Close = hud.Close
@@ -607,7 +669,23 @@ AddClassPostConstruct("widgets/redux/craftingmenu_hud", function(hud)
         Close(self, ...)
         if self.owner == _G.ThePlayer and not self:IsCraftingOpen() then
             ClearSearchTarget("recipe")
-            UpdateControllerSearch(false)
+            RefreshControllerSearch(self, false)
+        end
+    end
+end)
+
+AddClassPostConstruct("screens/playerhud", function(hud)
+    local OnBecomeInactive = hud.OnBecomeInactive
+    hud.OnBecomeInactive = function(self, ...)
+        OnBecomeInactive(self, ...)
+        ClearControllerSearch()
+    end
+
+    local OnBecomeActive = hud.OnBecomeActive
+    hud.OnBecomeActive = function(self, ...)
+        OnBecomeActive(self, ...)
+        if IsControllerMode and self.controls then
+            RefreshControllerSearch(self.controls.craftingmenu, false)
         end
     end
 end)

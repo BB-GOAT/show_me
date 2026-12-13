@@ -1,5 +1,5 @@
 -- change_modsettings：游戏内实时修改模组设置
--- 通过 /showme 或社交菜单打开客户端配置，应用后立即生效
+-- 通过 /showme 或服务器指令页面打开客户端配置，应用后立即生效
 
 local TheNet = _G.TheNet
 local CLIENT_SIDE = TheNet:GetIsClient() or (TheNet:GetIsServer() and not TheNet:IsDedicated())
@@ -114,8 +114,8 @@ return function(client_config, server_config, deps)
         if active_screen ~= nil and (active_screen.name == "ModConfigurationScreen" or active_screen.name == "RemiNewModConfigurationScreen") then
             return
         end
-        -- 手柄使用支持应用和重置快捷操作的原版配置屏幕
-        if not _G.TheInput:ControllerAttached() and _G.KnownModIndex:IsModEnabledAny("workshop-3317960157") then
+        -- 开启【配置扩展】模组时优先使用它的设置屏幕，手柄使用支持应用和重置快捷操作的原版配置屏幕
+        if not IsControllerMode and _G.KnownModIndex:IsModEnabledAny("workshop-3317960157") then
             local ok, RemiConfigScreen = _G.pcall(_G.require, "widgets/remi_newmodconfigurationscreen")
             if ok and RemiConfigScreen ~= nil then
                 PushConfigScreenOnlyLive(function()

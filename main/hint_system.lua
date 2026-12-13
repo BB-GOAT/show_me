@@ -48,10 +48,9 @@ local function CheckUserHint(target)
     return ""
 end
 
-local function IsControllerHudActive(owner)
+local function IsHudActive(owner)
     local hud = owner.HUD
-    return owner == _G.ThePlayer and hud ~= nil and hud:IsVisible()
-        and _G.TheFrontEnd:GetActiveScreen() == hud and _G.TheInput:ControllerAttached()
+    return hud ~= nil and hud:IsVisible() and _G.TheFrontEnd:GetActiveScreen() == hud
 end
 
 local function GetControllerInventoryTarget(inventory)
@@ -126,7 +125,7 @@ local function InstallHintHoverer(FormatHoverHint) -- FormatHoverHint 由 render
         end
 
         local function GetHoverText(base_text)
-            if _G.TheInput:ControllerAttached() then
+            if IsControllerMode then
                 return base_text
             end
             local target = GetHoverTarget()
@@ -220,15 +219,18 @@ local function InstallHintHoverer(FormatHoverHint) -- FormatHoverHint 由 render
 
             local UpdateCursorText = inventory.UpdateCursorText
             function inventory:UpdateCursorText()
-                local target = IsControllerHudActive(self.owner) and GetControllerInventoryTarget(self)
+                local target = IsControllerMode and self.owner == _G.ThePlayer and IsHudActive(self.owner)
+                    and GetControllerInventoryTarget(self)
                 local info = target and GetControllerHintText(target) or ""
-                if hint:GetString() ~= info then
-                    hint:SetString(info)
-                    if info ~= "" then
-                        hint:Show()
-                    else
-                        hint:Hide()
+                if info ~= "" then
+                    if hint:GetString() ~= info then
+                        hint:SetString(info)
                     end
+                    if not hint.shown then
+                        hint:Show()
+                    end
+                elseif hint.shown then
+                    hint:Hide()
                 end
 
                 UpdateCursorText(self)
@@ -253,9 +255,9 @@ local function InstallHintHoverer(FormatHoverHint) -- FormatHoverHint 由 render
             function controls:HighlightActionItem(item_index, item_in_actions, ...)
                 HighlightActionItem(self, item_index, item_in_actions, ...)
 
-                if self.owner == _G.ThePlayer and _G.TheInput:ControllerAttached() then
+                if IsControllerMode and self.owner == _G.ThePlayer then
                     local target, anchor
-                    if IsControllerHudActive(self.owner) then
+                    if IsHudActive(self.owner) then
                         if self.inv.actionstring:IsVisible() then
                             target = GetControllerInventoryTarget(self.inv)
                         end
