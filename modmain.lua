@@ -30,6 +30,18 @@ end
 Upvaluehelper = Import(MODROOT .. "utils/bbgoat_upvaluehelper.lua")
 MOD_util = Import(MODROOT .. "utils/MOD_util.lua", env)
 
+IsControllerMode = false -- 当前是否使用手柄输入
+AddComponentPostInit("playercontroller", function(self, inst)
+    if inst ~= _G.ThePlayer then
+        return
+    end
+    local old_ToggleController = self.ToggleController
+    self.ToggleController = function(controller, enabled)
+        IsControllerMode = enabled
+        old_ToggleController(controller, enabled)
+    end
+end)
+
 -- 组件描述文件表
 local showme_descriptors = _G.setmetatable({}, {
     __index = function(self, comp_name)
